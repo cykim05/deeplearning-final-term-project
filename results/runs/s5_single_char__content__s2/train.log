@@ -1,0 +1,16 @@
+[14:04:55] s5_single_char__content__s2: unit=char vocab=1,606 params=501,761 backend=cupy emb_init_coverage=0.000
+[14:06:12] epoch=1 loss=0.6439 grad_norm=0.6117 lr=0.0020 sec=77.5000 val_qwk_mean=0.0898 val_qwk_content_2=0.0898 val_mse_content_2=0.6311
+[14:07:29] epoch=2 loss=0.5929 grad_norm=0.5180 lr=0.0020 sec=76.6000 val_qwk_mean=0.2078 val_qwk_content_2=0.2078 val_mse_content_2=0.5909
+[14:08:46] epoch=3 loss=0.5706 grad_norm=0.4304 lr=0.0019 sec=76.6000 val_qwk_mean=0.1420 val_qwk_content_2=0.1420 val_mse_content_2=0.5707
+[14:10:02] epoch=4 loss=0.5541 grad_norm=0.4230 lr=0.0018 sec=76.4000 val_qwk_mean=0.1919 val_qwk_content_2=0.1919 val_mse_content_2=0.5742
+[14:11:19] epoch=5 loss=0.5361 grad_norm=0.3894 lr=0.0017 sec=77.0000 val_qwk_mean=0.1861 val_qwk_content_2=0.1861 val_mse_content_2=0.5961
+[14:12:36] epoch=6 loss=0.5206 grad_norm=0.3974 lr=0.0016 sec=76.8000 val_qwk_mean=0.2631 val_qwk_content_2=0.2631 val_mse_content_2=0.5811
+[14:13:53] epoch=7 loss=0.5044 grad_norm=0.4148 lr=0.0015 sec=76.9000 val_qwk_mean=0.2453 val_qwk_content_2=0.2453 val_mse_content_2=0.5716
+[14:15:08] epoch=8 loss=0.4844 grad_norm=0.4139 lr=0.0014 sec=75.4000 val_qwk_mean=0.2629 val_qwk_content_2=0.2629 val_mse_content_2=0.5868
+[14:16:06] epoch=9 loss=0.4632 grad_norm=0.4436 lr=0.0012 sec=57.5000 val_qwk_mean=0.2662 val_qwk_content_2=0.2662 val_mse_content_2=0.5755
+[14:17:03] epoch=10 loss=0.4405 grad_norm=0.4706 lr=0.0010 sec=57.6000 val_qwk_mean=0.2280 val_qwk_content_2=0.2280 val_mse_content_2=0.5769
+[14:18:01] epoch=11 loss=0.4117 grad_norm=0.4921 lr=0.0009 sec=57.7000 val_qwk_mean=0.2651 val_qwk_content_2=0.2651 val_mse_content_2=0.6000
+[14:18:59] epoch=12 loss=0.3896 grad_norm=0.5122 lr=0.0007 sec=57.8000 val_qwk_mean=0.2488 val_qwk_content_2=0.2488 val_mse_content_2=0.6008
+[14:19:57] epoch=13 loss=0.3664 grad_norm=0.5447 lr=0.0006 sec=57.8000 val_qwk_mean=0.2505 val_qwk_content_2=0.2505 val_mse_content_2=0.6011
+[14:19:57] 조기 종료: 4 에폭 동안 val qwk이(가) 나아지지 않음
+[14:19:57] best val QWK(mean of traits)=0.2662 at epoch 9

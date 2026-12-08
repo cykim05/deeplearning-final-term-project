@@ -32,6 +32,7 @@ ROWS = [
     ("S5", "--", "\\quad soft-label head", "s5_soft"),
     ("S5", "--", "\\quad single-task, \\expr{} only", "s5_single__expression"),
     ("S5", "--", "\\quad single-task, \\cont{} only", "s5_single__content"),
+    ("S5", "6", "char BiLSTM, single-task \\cont{} only (cf.\\ S2 char)", "s5_single_char__content"),
     ("S6", "8", "attention, 6 prompts held out", "s6_prompt__prompt_attn-false"),
     ("S6", "8", "\\quad prompt-conditioned attention", "s6_prompt__prompt_attn-true"),
     ("S7", "6", "char BiLSTM + all features (30 ep.)", "s7_char"),

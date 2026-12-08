@@ -36,6 +36,13 @@ Word spacing errors are visible only to units that keep the spaces; a morphologi
 \end{table}
 
 \subsection{Models: following the textbook chapter by chapter}
+
+\begin{figure}[t]
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/architecture}}
+  \caption{The model. Block colours mark textbook chapters (blue: embeddings, ch.~3--4; green: LSTM, ch.~5--6; orange: attention, ch.~8; grey: outside the textbook). Badges give the chapter and the experimental step that varies the block (S1 is a bag of embeddings without the LSTM). Every block is hand-written NumPy with its own backward pass.}
+  \label{fig:model}
+\end{figure}
 Table~\ref{tab:textbook} maps each chapter of the textbook \citep{saito2018dlfs2} to our implementation, what we changed, and the ablation row that measures it.
 
 \begin{table}[t]

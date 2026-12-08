@@ -1,0 +1,31 @@
+% 모델 구조도 (본문 그림 1). 블록 색 = 교재 장: 3–4장 임베딩(파랑), 5–6장 LSTM(초록), 8장 어텐션(주황), 교재 밖(회색).
+\begin{tikzpicture}[
+    font=\footnotesize, node distance=4mm and 5mm,
+    blk/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, minimum width=22mm, inner sep=2pt, line width=0.6pt},
+    ch4/.style={blk, fill=blue!10, draw=blue!60!black},
+    ch6/.style={blk, fill=green!12, draw=green!45!black},
+    ch8/.style={blk, fill=orange!15, draw=orange!70!black},
+    ext/.style={blk, fill=gray!8, draw=gray!60},
+    badge/.style={font=\scriptsize\bfseries, inner sep=1.5pt, fill=white, draw, rounded corners=1pt, anchor=south, yshift=0.4mm},
+    ar/.style={-{Stealth[length=2mm]}, line width=0.6pt}]
+  % 첫 줄: 글 → 단위 → 임베딩 → BiLSTM → 풀링
+  \node[ext, minimum width=18mm] (in) {essay\\맞춤법을 틀렸다};
+  \node[ext, right=of in] (tok) {input unit\\char, jamo, eojeol,\\morpheme, char n-gram};
+  \node[ch4, right=of tok] (emb) {Embedding\\init.\ from Part~1\\word2vec};
+  \node[ch6, right=of emb] (lstm) {BiLSTM\\masked, reversed\\per essay};
+  \node[ch8, right=of lstm] (pool) {pooling: mean,\\attention, or\\prompt attention};
+  % 둘째 줄 (오른쪽에서 왼쪽): 특징 ⊕ → 헤드 → 보정
+  \node[ext, below=9mm of pool] (cat) {concatenate\\Kiwi features\\(spelling, specificity)};
+  \node[ext, left=of cat] (heads) {two MLP heads\\\expr{}, \cont{}\\(mean or soft)};
+  \node[ext, left=of heads] (cal) {boundary\\calibration\\(fitted on val)};
+  \node[ext, left=of cal, minimum width=18mm] (out) {scores\\1--5};
+  \draw[ar] (in) -- (tok); \draw[ar] (tok) -- (emb); \draw[ar] (emb) -- (lstm); \draw[ar] (lstm) -- (pool);
+  \draw[ar] (pool) -- (cat); \draw[ar] (cat) -- (heads); \draw[ar] (heads) -- (cal); \draw[ar] (cal) -- (out);
+  \node[badge, draw=blue!60!black, text=blue!60!black] at (emb.north) {ch.\,3--4 \;$\cdot$\; S1};
+  \node[badge, draw=green!45!black, text=green!45!black] at (lstm.north) {ch.\,5--6 \;$\cdot$\; S2};
+  \node[badge, draw=orange!70!black, text=orange!70!black] at (pool.north) {ch.\,8 \;$\cdot$\; S3, S6};
+  \node[badge, draw=gray!60, text=gray!40!black] at (tok.north) {S2};
+  \node[badge, draw=gray!60, text=gray!40!black] at ([xshift=4mm]cat.north west) {S4};
+  \node[badge, draw=gray!60, text=gray!40!black] at (heads.north) {S5};
+  \node[badge, draw=gray!60, text=gray!40!black] at (cal.north) {S7};
+\end{tikzpicture}
