@@ -1,1 +1,26 @@
-% experiments
+\section{Experimental setup}
+\label{sec:setup}
+
+\paragraph{Protocol.}
+All choices (units, architectures, hyper-parameters, epochs, rounding boundaries and ensemble membership) were made on the validation set.
+Every compared configuration was trained with three seeds (five for the final members); tables report mean $\pm$ standard deviation over seeds of the calibrated, split-half validation QWK.
+The final configuration was written to \texttt{results/selection.md} and committed before the test set was scored once; every test access is logged in \texttt{results/test\_access.md}.
+
+\paragraph{Hyper-parameters.}
+Unless stated otherwise: embedding 128, LSTM hidden 128 per direction, MLP 128, dropout 0.2, AdamW (lr $2\times10^{-3}$, weight decay $10^{-4}$, 0.5 warm-up epochs, cosine decay), batch 64, gradient clipping 5, at most 20 epochs with patience 4.
+The tf-idf baseline is the official one (character 1--3-grams, Ridge, $\alpha=3$).
+The full configurations are in \texttt{configs/}, and each run directory stores the resolved configuration, git commit, seed and per-epoch history.
+
+\paragraph{Final model.}
+Four candidate groups were trained with five seeds each and all hand-crafted features:
+a character BiLSTM (30 epochs, word dropout 0.05), an eojeol BiLSTM, a morpheme BiLSTM initialised from the Part~1 word2vec, and a character n-gram bag of embeddings (word dropout 0.5).
+Within each group the seeds are averaged.
+For each trait we then chose, among the 15 non-empty subsets of the four groups, the one with the best calibrated validation QWK (Table~\ref{tab:selection}), averaged its members and fitted the four boundaries on the full validation set.
+
+\paragraph{Statistics.}
+Test QWK intervals are 95\% percentile intervals over 1{,}000 bootstrap resamples of essays (official script).
+Model differences on test are judged with a paired bootstrap: the two models are scored on the same 1{,}000 resamples and we report the interval of the difference.
+
+\paragraph{Compute.}
+One node with four RTX A5000 GPUs. The NumPy LSTM is bound by its Python time loop, so we ran three to eight trainings per GPU.
+A character BiLSTM epoch takes about 60\,s alone on one GPU; the whole study (about 150 training runs) took roughly one day of wall-clock time.

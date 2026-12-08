@@ -1,1 +1,29 @@
-% introduction
+\section{Introduction}
+\label{sec:intro}
+
+Automated essay scoring (AES) asks a model to reproduce the judgement of human raters.
+Two traits of the Korean descriptive-writing data make an instructive pair.
+\expr{} rewards correct spelling and word spacing, a \emph{surface} property on which two raters agree almost perfectly (test QWK 0.945).
+\cont{} rewards a specific, concrete explanation, a property of \emph{meaning} on which the same raters agree only moderately (0.575).
+A single model architecture therefore faces two very different problems, and the question of \emph{what representation of the text} each one needs is more interesting than any single leaderboard number.
+
+This project is Part~2 of a two-part course project.
+In Part~1 we implemented word2vec from scratch in NumPy and trained Korean word vectors with a Kiwi morpheme tokenizer.
+Here we keep the same constraint (every network layer and its backward pass written by hand) and grow the model in the order of the textbook \citep{saito2018dlfs2}: embeddings (ch.~4), recurrent networks (ch.~6) and attention (ch.~8).
+Each step changes one thing, so the steps form an ablation.
+
+Our main findings are:
+\begin{itemize}
+  \item \textbf{Grammar lives in characters, specificity in morphemes.} The input unit interacts with the trait (Figure~\ref{fig:units}).
+        Character and jamo BiLSTMs are the best \expr{} models and the worst \cont{} models; morpheme models are the reverse.
+        A controlled error-injection test shows why: deleting word spaces lowers the character model's grammar score steeply but leaves the morpheme models exactly unchanged, because the morphological analyser discards spacing.
+  \item \textbf{A morphological analyser makes a good spelling checker.} Four features derived from Kiwi's re-spacing and typo correction raise an eojeol BiLSTM's \expr{} QWK from 0.56 to 0.62 on validation, the largest single gain in the ablation.
+  \item \textbf{Calibrate before you compare.} Re-fitting the four rounding boundaries on validation data raises even the official tf-idf baseline from 0.48 to 0.60 (\expr{}) on validation.
+        We therefore calibrate every model, the baseline included, and report gains over the calibrated baseline.
+  \item \textbf{What did not help} is reported as well: attention pooling, a soft-label head, multi- versus single-task training, and a new prompt-conditioned attention aimed at unseen prompts all changed validation QWK by less than the seed-to-seed spread.
+\end{itemize}
+
+\paragraph{Related work.}
+Neural AES with recurrent and convolutional encoders was established by \citet{taghipour2016neural}, and attention-based hierarchical encoders by \citet{dong2017attention}.
+Sub-word information for Korean embeddings was studied by \citet{park2018subword}; our \texttt{cngram} model follows the fastText idea \citep{bojanowski2017enriching} with the textbook's averaging network, which is also the deep averaging network of \citet{iyyer2015deep}.
+Training on the distribution of human labels rather than their mean was proposed by \citet{peterson2019human}.
