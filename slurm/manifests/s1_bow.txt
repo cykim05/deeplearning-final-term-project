@@ -1,9 +1,9 @@
 train.py --config configs/bow.yaml --name s1_bow__emb_init-null__s0 --set model.emb_init=null train.seed=0
 train.py --config configs/bow.yaml --name s1_bow__emb_init-null__s1 --set model.emb_init=null train.seed=1
 train.py --config configs/bow.yaml --name s1_bow__emb_init-null__s2 --set model.emb_init=null train.seed=2
-train.py --config configs/bow.yaml --name s1_bow__emb_init-results/w2v/w2v_morph_all__s0 --set model.emb_init=results/w2v/w2v_morph_all train.seed=0
-train.py --config configs/bow.yaml --name s1_bow__emb_init-results/w2v/w2v_morph_all__s1 --set model.emb_init=results/w2v/w2v_morph_all train.seed=1
-train.py --config configs/bow.yaml --name s1_bow__emb_init-results/w2v/w2v_morph_all__s2 --set model.emb_init=results/w2v/w2v_morph_all train.seed=2
+train.py --config configs/bow.yaml --name s1_bow__emb_init-w2v__s0 --set model.emb_init=results/w2v/w2v_morph_all train.seed=0
+train.py --config configs/bow.yaml --name s1_bow__emb_init-w2v__s1 --set model.emb_init=results/w2v/w2v_morph_all train.seed=1
+train.py --config configs/bow.yaml --name s1_bow__emb_init-w2v__s2 --set model.emb_init=results/w2v/w2v_morph_all train.seed=2
 train.py --config configs/bow.yaml --name s1_bow__emb_init-w2vfrozen__s0 --set model.emb_init=results/w2v/w2v_morph_all model.emb_freeze=true train.seed=0
 train.py --config configs/bow.yaml --name s1_bow__emb_init-w2vfrozen__s1 --set model.emb_init=results/w2v/w2v_morph_all model.emb_freeze=true train.seed=1
 train.py --config configs/bow.yaml --name s1_bow__emb_init-w2vfrozen__s2 --set model.emb_init=results/w2v/w2v_morph_all model.emb_freeze=true train.seed=2
