@@ -67,13 +67,17 @@ The final ensemble follows from this: the selection on validation kept the char 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/inject}
-  \caption{Error injection. Into 400 validation essays that both raters scored 5 on grammar we insert $k$ errors and record the change of the mean predicted grammar score (one seed per unit, S2 models).
-  Left: removing spaces between Hangul words. The morpheme models do not move at all (the analyser discards spacing). Right: common misspellings, which survive morphological analysis.}
+  \caption{Error injection. Into $n=400$ validation essays that both raters scored 5 on grammar we insert $k$ errors and record the change of the mean prediction (S2 models, three seeds: line = mean, shading = min--max; the n-gram bag has one seed).
+  Left: removing spaces between Hangul words; the morpheme models do not move at all, because the analyser discards spacing. Middle: common misspellings, which survive morphological analysis.
+  Right: the \cont{} prediction under the same spacing errors, for the shared-encoder model and a model trained on \cont{} alone.}
   \label{fig:inject}
 \end{figure}
 
 \paragraph{Does the model see the errors? (Figure~\ref{fig:inject}).}
-Removing twelve word spaces lowers the predicted grammar score of the character model by 1.98 points and of the jamo model by 2.12, the eojeol model by 0.87 and the n-gram bag by 0.56.
+Removing twelve word spaces lowers the predicted grammar score of the character model by 2.02 points and of the jamo model by 2.20, the eojeol model by 0.84 and the n-gram bag by 0.56.
 The two morpheme models move by less than 0.01, because Kiwi's tokenisation does not keep the spaces.
-Spelling errors are visible to every unit, including morphemes (char $-0.89$, morph $-0.72$ after twelve errors).
+Spelling errors are visible to every unit, including morphemes (char $-0.87$, morph $-0.74$ after twelve errors).
 Together with Figure~\ref{fig:units} this explains the crossover: in this data the most frequent grammar errors are word-spacing errors, and only units that keep spaces can see them.
+The same spacing errors also lower the \emph{specificity} prediction of the character model ($-0.155$), although the content is unchanged.
+A character model trained on \cont{} alone barely reacts ($-0.019$), so the leak comes from the encoder shared between the traits; for eojeol units part of the drop remains ($-0.225$ shared, $-0.153$ alone), since merged words become unseen word forms.
+This is the one place where multi-task training made a measurable difference (RQ5): it does not change accuracy, but it lets grammar errors bleed into the specificity score.
