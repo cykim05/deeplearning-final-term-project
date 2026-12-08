@@ -13,7 +13,10 @@ Kiwi 특징까지 다시 계산해 이미 학습한 모델로 예측한다.
     C1 respace  Kiwi로 띄어쓰기를 고침 (어법이 올라야 맞는 대조군)
 
 모델: 최종 앙상블(보정), 그 구성원(글자·어절 BiLSTM 각 seed 5개, 보정 전), 공식 tf-idf(같은 설정으로 train에 다시 맞춤) + 보정,
-S1 형태소 임베딩 가방(seed 3개, 보정 전). 지표: 특성별 예측 평균 변화 Δ(글 단위 부트스트랩 95% CI), 반올림 점수가 오른 글의 비율.
+S1 형태소 임베딩 가방(seed 3개, 보정 전).
+진단용으로 같은 최종 모델에 표준화한 특징을 ±5로 잘라 넣은 것(final_clip)도 잰다. dup_sent(같은 문장 반복 비율)는 train 25,570편 중
+14편에서만 0이 아니어서 표준편차가 0.003이다. 문장을 반복하면 표준화 값이 수백이 되어 학습 때 본 적 없는 입력이 된다.
+final_clip은 모델을 바꾸지 않고 입력만 잘라, 이 특징 하나 때문인지 아닌지를 가른다 (최종 구성·경계는 그대로). 지표: 특성별 예측 평균 변화 Δ(글 단위 부트스트랩 95% CI), 반올림 점수가 오른 글의 비율.
 
     AES_BACKEND=cupy python analysis/gaming.py [--n 500]   → results/tables/gaming.csv
     python analysis/gaming.py --plot-only                  → report/figures/gaming.pdf, report/tables/gaming.tex
@@ -115,12 +118,20 @@ def transform(base, tr, code, strength, seed=0):
 
 
 # --- 모델 ---
+CLIP = 5.0
+
+
 def load_models():
     from aes import pipeline as P
     runs = {}
     for grp, label in (("s7_char", "char"), ("s7_eojeol", "eojeol"), ("s1_bow__emb_init-w2v", "bag")):
         for d in sorted((ROOT / "results" / "runs").glob(f"{grp}__s*")):
-            runs[(label, d.name.rsplit("__s", 1)[1])] = P.load_run(d)
+            run = P.load_run(d)
+            runs[(label, d.name.rsplit("__s", 1)[1])] = run
+            if label != "bag":                         # 같은 모델, 특징만 ±CLIP으로 자른 진단용
+                cfg, model, vocab, feat = run
+                runs[(label + "_clip", d.name.rsplit("__s", 1)[1])] = (cfg, model, vocab,
+                                                                     lambda df, f=feat: np.clip(f(df), -CLIP, CLIP))
     return runs
 
 
@@ -146,8 +157,9 @@ def predict_all(runs, tfidf, df):
         p = P.predict_df(run, df, toks[unit])
         out[(label, seed)] = {t: p[:, j] for j, t in enumerate(P.traits_of(run[0]))}
     th = json.loads((ROOT / "results" / "ensembles" / "final" / "thresholds.json").read_text())
-    members = [k for k in out if k[0] in ("char", "eojeol")]
-    out[("final", "-")] = {t: decode.apply(np.mean([out[k][t] for k in members], 0), th[t]) for t in TRAITS}
+    for suffix in ("", "_clip"):
+        members = [k for k in out if k[0] in ("char" + suffix, "eojeol" + suffix)]
+        out[("final" + suffix, "-")] = {t: decode.apply(np.mean([out[k][t] for k in members], 0), th[t]) for t in TRAITS}
     th = json.loads((ROOT / "results" / "ensembles" / "tfidf_cal" / "thresholds.json").read_text())
     raw = tfidf(df)
     out[("tfidf_cal", "-")] = {t: decode.apply(raw[t], th[t]) for t in TRAITS}
