@@ -118,11 +118,12 @@ FINAL_ROWS = [
     ("constant", "Constant (train mean)", "base"),
     ("surface", "Surface features + Ridge", "base"),
     ("tfidf", "Char tf-idf + Ridge (official)", "base"),
-    ("tfidf_cal", "\\quad + calibrated boundaries", "base"),
-    ("s1_bow_w2v", "Ch.4: bag of morphemes, word2vec init", "ours"),
-    ("s2_char", "Ch.6: char BiLSTM", "ours"),
-    ("s4_eojeol_feat", "\\quad eojeol BiLSTM + Kiwi features", "ours"),
-    ("final", "Final: unit-specialised ensemble", "final"),
+    ("tfidf_cal", "\\quad + calibrated boundaries$^\\dagger$", "base"),
+    ("s1_bow_w2v", "Ch.4: bag of morphemes, word2vec init$^\\dagger$", "ours"),
+    ("s2_char", "Ch.6: char BiLSTM$^\\dagger$", "ours"),
+    ("s4_eojeol_feat", "Ch.6: eojeol BiLSTM + Kiwi features$^\\dagger$", "ours"),
+    ("final_raw", "Final ensemble, official rounding", "final"),
+    ("final", "\\quad + calibrated boundaries$^\\dagger$", "final"),
     ("human", "Human (rater 1 vs rater 2)", "human"),
 ]
 
