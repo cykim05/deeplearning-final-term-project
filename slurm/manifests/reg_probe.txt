@@ -1,0 +1,7 @@
+train.py --config configs/bow_cngram.yaml --name reg_cngram__token_dropout-0.1__s0 --set train.token_dropout=0.1 model.dropout=0.5 train.select=mse train.seed=0
+train.py --config configs/bow_cngram.yaml --name reg_cngram__token_dropout-0.3__s0 --set train.token_dropout=0.3 model.dropout=0.5 train.select=mse train.seed=0
+train.py --config configs/bow_cngram.yaml --name reg_cngram__token_dropout-0.5__s0 --set train.token_dropout=0.5 model.dropout=0.5 train.select=mse train.seed=0
+train.py --config configs/bilstm.yaml --name reg_eojeol__token_dropout-0.1__s0 --set train.token_dropout=0.1 data.unit=eojeol train.select=mse train.seed=0
+train.py --config configs/bilstm.yaml --name reg_eojeol__token_dropout-0.3__s0 --set train.token_dropout=0.3 data.unit=eojeol train.select=mse train.seed=0
+train.py --config configs/bilstm.yaml --name reg_morph__token_dropout-0.0__s0 --set train.token_dropout=0.0 data.unit=morph_all train.select=mse train.seed=0
+train.py --config configs/bilstm.yaml --name reg_morph__token_dropout-0.2__s0 --set train.token_dropout=0.2 data.unit=morph_all train.select=mse train.seed=0
