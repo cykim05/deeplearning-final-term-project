@@ -1,0 +1,31 @@
+{
+ "val_cal_qwk_expression_2": 0.6925,
+ "members_expression_2": [
+  "s7_char__s0",
+  "s7_char__s1",
+  "s7_char__s2",
+  "s7_char__s3",
+  "s7_char__s4",
+  "s7_eojeol__s0",
+  "s7_eojeol__s1",
+  "s7_eojeol__s2",
+  "s7_eojeol__s3",
+  "s7_eojeol__s4"
+ ],
+ "val_cal_qwk_content_2": 0.4276,
+ "members_content_2": [
+  "s7_char__s0",
+  "s7_char__s1",
+  "s7_char__s2",
+  "s7_char__s3",
+  "s7_char__s4",
+  "s7_eojeol__s0",
+  "s7_eojeol__s1",
+  "s7_eojeol__s2",
+  "s7_eojeol__s3",
+  "s7_eojeol__s4"
+ ],
+ "val_qwk_expression_2": 0.6996,
+ "val_qwk_content_2": 0.4318,
+ "val_cal_qwk_mean": 0.56
+}

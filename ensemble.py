@@ -13,7 +13,8 @@
 val 지표 두 가지:
 - val_qwk_*      : 경계를 val 전체에서 맞추고 val에 적용 (낙관적; 참고용)
 - val_cal_qwk_*  : val을 반씩 나눠 맞추고 다른 반에서 잰 값 (정직한 추정, report.py와 같은 방식)
-test 예측은 각 실행 폴더의 pred_test.csv(predict.py 출력)를 평균하고 val에서 맞춘 경계를 그대로 적용한다.
+test 예측은 각 실행 폴더의 pred_test.csv(predict.py 출력)를 평균하고 val에서 맞춘 경계를 그대로 적용한다
+(test_pred.csv). 보정 전 평균(test_pred_raw.csv)도 같이 남긴다.
 """
 import argparse
 import glob
@@ -91,12 +92,15 @@ def main():
         print({t: len(info[f"members_{t}"]) for t in TRAITS}, "members")
     else:
         th = json.loads((out / "thresholds.json").read_text())
-        cols = {}
+        cols, raw = {}, {}
         for t in TRAITS:
             p = average(sources_for(cfg, t), t, args.split)
+            raw[t] = p.clip(1, 5)
             cols[t] = pd.Series(decode.apply(p.to_numpy(float), th[t]), index=p.index)
         ids = cols[TRAITS[0]].index
         pd.DataFrame({"id": ids, **{t: cols[t].loc[ids].values for t in TRAITS}}).to_csv(out / f"{args.split}_pred.csv", index=False)
+        # 보정 전(공식 반올림 그대로) 평균 예측도 남긴다: 공식 기준선과 같은 조건의 비교용
+        pd.DataFrame({"id": ids, **{t: raw[t].loc[ids].values for t in TRAITS}}).to_csv(out / f"{args.split}_pred_raw.csv", index=False)
         print(f"-> {out / (args.split + '_pred.csv')}")
 
 

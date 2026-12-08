@@ -1,0 +1,9 @@
+# analysis/select_ensemble.py가 val로 고른 최종 구성 (특성마다 후보 묶음의 부분집합)
+name: final
+members:
+  expression_2:
+  - s7_char__s*
+  - s7_eojeol__s*
+  content_2:
+  - s7_char__s*
+  - s7_eojeol__s*
