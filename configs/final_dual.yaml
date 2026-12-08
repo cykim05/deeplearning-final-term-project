@@ -1,0 +1,10 @@
+# 이중 단위 모델: 글자 갈래 + 어절 갈래를 한 모델로 (aes.models.DualAESModel).
+# 단위 × 특성 교차(S2)의 결론을 구조로 옮긴 것. 각 갈래는 S7 최종 후보와 같은 설정을 따르되,
+# 어절 갈래는 2에폭 만에 과적합하므로(S3 학습 곡선) 단어 드롭아웃을 0.3으로 올려 글자 갈래와 보조를 맞춘다.
+#   route: shared (두 갈래를 이어 붙여 헤드 하나) | routed (어법 ← 글자, 구체성 ← 어절)
+base: _base.yaml
+name: final_dual
+data: {unit: char, unit_b: eojeol}
+model: {encoder: bilstm, route: shared}
+features: {groups: [surface, repetition, keyword, spelling, specific]}
+train: {epochs: 30, max_len: 1536, max_len_b: 512, token_dropout: 0.05, token_dropout_b: 0.3, select: mse, patience: 6}

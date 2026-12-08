@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from aes.models import AESModel
+from aes.models import AESModel, DualAESModel
 
 
 def numerical_check(model, loss_fn, rtol=1e-4, atol=1e-6, max_checks=40, seed=0):
@@ -87,3 +87,23 @@ def test_state_is_a_snapshot():
         p += 1.0
     for k in st:
         np.testing.assert_array_equal(st[k], before[k])
+
+
+@pytest.mark.parametrize("route", ["shared", "routed"])
+@pytest.mark.parametrize("n_feats", [0, 3])
+def test_dual_unit_gradients(route, n_feats):
+    """이중 단위 모델: 두 갈래(길이가 다른 두 토큰열)와 두 헤드 구성 모두."""
+    rng = np.random.default_rng(2)
+    B = 3
+    m = DualAESModel([13, 11], 2, route=route, emb_dim=4, hidden=3, mlp=5, dropout=0.0, n_feats=n_feats,
+                     seed=0, dtype="float64")
+    m.set_train(False)
+    ids, masks = [], []
+    for V, T in ((13, 7), (11, 4)):
+        i = rng.integers(2, V, (B, T)).astype(np.int32)
+        k = np.ones((B, T)); k[0, T - 2:] = 0; k[2, 1:] = 0
+        i[k == 0] = 0
+        ids.append(i); masks.append(k)
+    feats = rng.standard_normal((B, n_feats)) if n_feats else None
+    t = rng.uniform(1, 5, (B, 2))
+    numerical_check(m, lambda: m.forward(tuple(ids), tuple(masks), t, feats))
