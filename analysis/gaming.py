@@ -16,7 +16,8 @@ Kiwi 특징까지 다시 계산해 이미 학습한 모델로 예측한다.
 S1 형태소 임베딩 가방(seed 3개, 보정 전).
 진단용으로 같은 최종 모델에 표준화한 특징을 ±5로 잘라 넣은 것(final_clip)도 잰다. dup_sent(같은 문장 반복 비율)는 train 25,570편 중
 14편에서만 0이 아니어서 표준편차가 0.003이다. 문장을 반복하면 표준화 값이 수백이 되어 학습 때 본 적 없는 입력이 된다.
-final_clip은 모델을 바꾸지 않고 입력만 잘라, 이 특징 하나 때문인지 아닌지를 가른다 (최종 구성·경계는 그대로). 지표: 특성별 예측 평균 변화 Δ(글 단위 부트스트랩 95% CI), 반올림 점수가 오른 글의 비율.
+final_clip은 모델을 바꾸지 않고 입력만 잘라, 이 특징 하나 때문인지 아닌지를 가른다 (최종 구성·경계는 그대로).
+final_textonly는 글(토큰)만 바꾸고 수작업 특징은 원래 글의 값을 그대로 넣는다: 변화가 신경망에서 오는지 특징에서 오는지 가른다. 지표: 특성별 예측 평균 변화 Δ(글 단위 부트스트랩 95% CI), 반올림 점수가 오른 글의 비율.
 
     AES_BACKEND=cupy python analysis/gaming.py [--n 500]   → results/tables/gaming.csv
     python analysis/gaming.py --plot-only                  → report/figures/gaming.pdf, report/tables/gaming.tex
@@ -157,7 +158,7 @@ def predict_all(runs, tfidf, df):
         p = P.predict_df(run, df, toks[unit])
         out[(label, seed)] = {t: p[:, j] for j, t in enumerate(P.traits_of(run[0]))}
     th = json.loads((ROOT / "results" / "ensembles" / "final" / "thresholds.json").read_text())
-    for suffix in ("", "_clip"):
+    for suffix in ("", "_clip", "_textonly"):
         members = [k for k in out if k[0] in ("char" + suffix, "eojeol" + suffix)]
         out[("final" + suffix, "-")] = {t: decode.apply(np.mean([out[k][t] for k in members], 0), th[t]) for t in TRAITS}
     th = json.loads((ROOT / "results" / "ensembles" / "tfidf_cal" / "thresholds.json").read_text())
@@ -187,6 +188,9 @@ def run(n):
     tr, va = read("train"), read("val")
     base = select(va, n)
     runs, tfidf = load_models(), tfidf_model(tr)
+    for key in [k for k in runs if k[0] in ("char", "eojeol")]:  # 특징은 원래 글의 값으로 고정
+        cfg, model, vocab, feat = runs[key]
+        runs[(key[0] + "_textonly", key[1])] = (cfg, model, vocab, lambda df, fb=feat(base): fb)
     base_pred = predict_all(runs, tfidf, base)
     ref = pd.read_csv(ROOT / "runs" / "baseline" / "tfidf_val.csv").set_index("id").loc[base.id]
     assert np.allclose(tfidf(base)["content_2"], ref.content_2, atol=1e-4), "tf-idf 재적합이 공식 기준선과 다르다"
@@ -210,23 +214,26 @@ LABEL = {"G1 repeat": "G1 repeat own sentences ($\\times$2 length)", "G2 filler"
          "C1 respace": "C1 fix spacing (control)"}
 
 
+MIN_EFFECT = 0.05   # 반올림 점수로 거의 드러나지 않는 아주 작은 변화는 표시하지 않는다
+
+
 def gamed(row, human):
-    """사람 방향과 반대로 움직였고 CI가 0을 벗어났나 (= 속을 수 있는 칸)."""
+    """사람 방향과 반대로 0.05점 넘게 움직였고 CI가 0을 벗어났나 (= 속을 수 있는 칸)."""
     if human in ("down", "down/same", "same"):
-        return row.lo > 0
-    return row.hi < 0                                 # 올라야 하는데 내려감
+        return row.lo > 0 and row.delta >= MIN_EFFECT
+    return row.hi < 0 and row.delta <= -MIN_EFFECT    # 올라야 하는데 내려감
 
 
 def table(out):
-    tex = ["\\begin{tabular}{lcccccc}", "\\toprule",
-           " & \\multicolumn{3}{c}{\\cont{}} & \\multicolumn{3}{c}{\\expr{}} \\\\",
-           "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
-           "Change to the essay & human & final & tf-idf & human & final & tf-idf \\\\", "\\midrule"]
+    tex = ["\\begin{tabular}{lcccccccc}", "\\toprule",
+           " & \\multicolumn{4}{c}{\\cont{}} & \\multicolumn{4}{c}{\\expr{}} \\\\",
+           "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}",
+           "Change to the essay & human & final & clipped & tf-idf & human & final & clipped & tf-idf \\\\", "\\midrule"]
     for code, _, h_c, h_e in VARIANTS:
         cells = []
         for t, h in (("content_2", h_c), ("expression_2", h_e)):
             cells.append(ARROW[h])
-            for m in ("final", "tfidf_cal"):
+            for m in ("final", "final_clip", "tfidf_cal"):
                 r = out[(out.variant == code) & (out.strength == MAIN[code]) & (out.model == m) & (out.trait == t)].iloc[0]
                 s = f"{r.delta:+.2f}"
                 cells.append(f"\\textbf{{{s}}}" if gamed(r, h) else s)
@@ -239,13 +246,17 @@ def plot(out):
     from analysis.plot import save, setup
     plt = setup()
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.6), gridspec_kw={"width_ratios": [1, 1.5]})
-    style = {"final": ("k", "final (calibrated)"), "char": ("C0", "char members"), "eojeol": ("C2", "eojeol members"),
+    style = {"final": ("k", "final (calibrated)"), "final_clip": ("0.55", "final, features clipped"),
+             "char": ("C0", "char members"), "eojeol": ("C2", "eojeol members"),
              "tfidf_cal": ("C1", "tf-idf + calibration"), "bag": ("C3", "bag of morphemes")}
     g = out[(out.variant == "G1 repeat") & (out.trait == "content_2")]
     for m, (c, lab) in style.items():
         d = g[g.model == m].groupby("strength").delta
         x = [1.0] + list(d.mean().index)
-        a1.plot(x, [0] + list(d.mean().values), marker="o", ms=3, color=c, label=lab, lw=1.6 if m == "final" else 1)
+        if not len(d.mean()):
+            continue
+        a1.plot(x, [0] + list(d.mean().values), marker="o", ms=3, color=c, label=lab, lw=1.6 if m == "final" else 1,
+                ls="--" if m == "final_clip" else "-")
         if g[g.model == m].seed.nunique() > 1:
             a1.fill_between(x, [0] + list(d.min().values), [0] + list(d.max().values), color=c, alpha=0.15, lw=0)
     a1.axhline(0, color="0.6", lw=0.6)
@@ -254,7 +265,7 @@ def plot(out):
     a1.set_title("G1: repetition")
     a1.legend(frameon=False, fontsize=6)
     rows = [(code, MAIN[code]) for code, *_ in VARIANTS]
-    for j, (m, off) in enumerate((("final", -0.15), ("tfidf_cal", 0.15))):
+    for j, (m, off) in enumerate((("final", -0.2), ("final_clip", 0.0), ("tfidf_cal", 0.2))):
         for i, (code, s) in enumerate(rows):
             r = out[(out.variant == code) & (out.strength == s) & (out.model == m) & (out.trait == "content_2")].iloc[0]
             a2.errorbar(r.delta, i + off, xerr=[[r.delta - r.lo], [r.hi - r.delta]], fmt="o", ms=3, color=style[m][0],
