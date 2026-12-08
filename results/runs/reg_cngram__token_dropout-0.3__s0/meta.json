@@ -1,0 +1,32 @@
+{
+ "name": "reg_cngram__token_dropout-0.3__s0",
+ "started": "2026-12-08 12:07:25",
+ "git": {
+  "commit": "922ec9174d556d11785ff8923e75ee21d8c7cd88",
+  "dirty": true
+ },
+ "backend": "cupy",
+ "python": "3.11.18",
+ "numpy": "2.4.6",
+ "host": "hai-neurips",
+ "platform": "Linux-5.15.0-181-generic-x86_64-with-glibc2.35",
+ "slurm_job": "88_0",
+ "argv": [
+  "train.py",
+  "--config",
+  "configs/bow_cngram.yaml",
+  "--name",
+  "reg_cngram__token_dropout-0.3__s0",
+  "--set",
+  "train.token_dropout=0.3",
+  "model.dropout=0.5",
+  "train.select=mse",
+  "train.seed=0"
+ ],
+ "vocab_size": 77040,
+ "n_params": 9877890,
+ "emb_init_coverage": 0.0,
+ "n_train": 25570,
+ "n_val": 2841,
+ "cupy": "14.2.0"
+}

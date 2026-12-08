@@ -1,0 +1,39 @@
+name: s1_bow__emb_init-w2vfrozen__s2
+data:
+  dir: data
+  unit: morph_all
+  min_count: 3
+  max_vocab: 50000
+  num_workers: 8
+model:
+  traits:
+  - expression_2
+  - content_2
+  encoder: bow
+  head: mean
+  emb_dim: 100
+  hidden: 128
+  mlp: 128
+  dropout: 0.2
+  emb_init: results/w2v/w2v_morph_all
+  emb_freeze: true
+  trait_weights: null
+features:
+  groups: []
+train:
+  seed: 2
+  epochs: 30
+  batch_size: 128
+  lr: 0.003
+  warmup_epochs: 0.5
+  weight_decay: 0.0001
+  clip: 5.0
+  max_len: 1024
+  patience: 4
+  threads: 8
+_cli:
+  config: configs/bow.yaml
+  set:
+  - model.emb_init=results/w2v/w2v_morph_all
+  - model.emb_freeze=true
+  - train.seed=2

@@ -1,0 +1,31 @@
+{
+ "name": "s2_unit__unit-char__s1",
+ "started": "2026-12-08 11:42:34",
+ "git": {
+  "commit": "3799cf0e13fe678eb568747417dd74492b223ce1",
+  "dirty": false
+ },
+ "backend": "cupy",
+ "python": "3.11.18",
+ "numpy": "2.4.6",
+ "host": "hai-neurips",
+ "platform": "Linux-5.15.0-181-generic-x86_64-with-glibc2.35",
+ "slurm_job": "82_0",
+ "argv": [
+  "train.py",
+  "--config",
+  "configs/bilstm.yaml",
+  "--name",
+  "s2_unit__unit-char__s1",
+  "--set",
+  "data.unit=char",
+  "train.max_len=1536",
+  "train.seed=1"
+ ],
+ "vocab_size": 1606,
+ "n_params": 501890,
+ "emb_init_coverage": 0.0,
+ "n_train": 25570,
+ "n_val": 2841,
+ "cupy": "14.2.0"
+}

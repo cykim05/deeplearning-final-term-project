@@ -1,0 +1,9 @@
+[12:26:28] s4_feat__specific__s1: unit=eojeol vocab=50,002 params=6,697,602 backend=cupy emb_init_coverage=0.000
+[12:27:04] epoch=1 loss=1.7013 grad_norm=1.8668 lr=0.0020 sec=36.3000 val_qwk_mean=0.3544 val_qwk_expression_2=0.4470 val_mse_expression_2=0.8766 val_qwk_content_2=0.2619 val_mse_content_2=0.5542
+[12:27:41] epoch=2 loss=1.1035 grad_norm=1.4636 lr=0.0020 sec=36.7000 val_qwk_mean=0.4044 val_qwk_expression_2=0.5119 val_mse_expression_2=0.8044 val_qwk_content_2=0.2969 val_mse_content_2=0.5837
+[12:28:18] epoch=3 loss=0.7437 grad_norm=1.2083 lr=0.0019 sec=36.9000 val_qwk_mean=0.3934 val_qwk_expression_2=0.4909 val_mse_expression_2=0.8456 val_qwk_content_2=0.2959 val_mse_content_2=0.5467
+[12:28:55] epoch=4 loss=0.5368 grad_norm=1.1126 lr=0.0018 sec=37.6000 val_qwk_mean=0.4238 val_qwk_expression_2=0.5280 val_mse_expression_2=0.8470 val_qwk_content_2=0.3196 val_mse_content_2=0.5928
+[12:29:33] epoch=5 loss=0.4018 grad_norm=0.9728 lr=0.0017 sec=37.3000 val_qwk_mean=0.4191 val_qwk_expression_2=0.5188 val_mse_expression_2=0.8458 val_qwk_content_2=0.3194 val_mse_content_2=0.6222
+[12:30:10] epoch=6 loss=0.3124 grad_norm=0.8402 lr=0.0016 sec=37.3000 val_qwk_mean=0.4249 val_qwk_expression_2=0.5218 val_mse_expression_2=0.8621 val_qwk_content_2=0.3280 val_mse_content_2=0.6353
+[12:30:10] 조기 종료: 4 에폭 동안 val mse이(가) 나아지지 않음
+[12:30:11] best val QWK(mean of traits)=0.4044 at epoch 2

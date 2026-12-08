@@ -1,0 +1,10 @@
+[12:07:17] reg_morph__token_dropout-0.2__s0: unit=morph_all vocab=13,394 params=2,010,754 backend=cupy emb_init_coverage=0.000
+[12:08:31] epoch=1 loss=1.7187 grad_norm=1.7176 lr=0.0020 sec=74.2000 val_qwk_mean=0.2518 val_qwk_expression_2=0.3704 val_mse_expression_2=0.9990 val_qwk_content_2=0.1332 val_mse_content_2=0.5968
+[12:09:51] epoch=2 loss=1.4315 grad_norm=1.2805 lr=0.0020 sec=79.8000 val_qwk_mean=0.2825 val_qwk_expression_2=0.3456 val_mse_expression_2=0.9486 val_qwk_content_2=0.2194 val_mse_content_2=0.5445
+[12:11:11] epoch=3 loss=1.3164 grad_norm=1.2789 lr=0.0019 sec=80.4000 val_qwk_mean=0.2984 val_qwk_expression_2=0.3868 val_mse_expression_2=0.9258 val_qwk_content_2=0.2101 val_mse_content_2=0.5494
+[12:11:59] epoch=4 loss=1.2158 grad_norm=1.1610 lr=0.0018 sec=47.5000 val_qwk_mean=0.3398 val_qwk_expression_2=0.3949 val_mse_expression_2=0.9372 val_qwk_content_2=0.2846 val_mse_content_2=0.5514
+[12:12:28] epoch=5 loss=1.1416 grad_norm=1.1407 lr=0.0017 sec=29.6000 val_qwk_mean=0.3431 val_qwk_expression_2=0.3991 val_mse_expression_2=0.9999 val_qwk_content_2=0.2870 val_mse_content_2=0.5843
+[12:12:58] epoch=6 loss=1.0637 grad_norm=1.0464 lr=0.0016 sec=29.4000 val_qwk_mean=0.3567 val_qwk_expression_2=0.4043 val_mse_expression_2=0.9987 val_qwk_content_2=0.3091 val_mse_content_2=0.5817
+[12:13:27] epoch=7 loss=1.0003 grad_norm=0.9794 lr=0.0015 sec=29.6000 val_qwk_mean=0.3361 val_qwk_expression_2=0.4011 val_mse_expression_2=1.0111 val_qwk_content_2=0.2710 val_mse_content_2=0.5653
+[12:13:27] 조기 종료: 4 에폭 동안 val mse이(가) 나아지지 않음
+[12:13:28] best val QWK(mean of traits)=0.2984 at epoch 3

@@ -1,0 +1,30 @@
+{
+ "name": "s4_feat__specific__s0",
+ "started": "2026-12-08 12:24:50",
+ "git": {
+  "commit": "3401ac959918de588646ce8e760ff3a52bf6644c",
+  "dirty": true
+ },
+ "backend": "cupy",
+ "python": "3.11.18",
+ "numpy": "2.4.6",
+ "host": "hai-neurips",
+ "platform": "Linux-5.15.0-181-generic-x86_64-with-glibc2.35",
+ "slurm_job": "91_1",
+ "argv": [
+  "train.py",
+  "--config",
+  "configs/eojeol.yaml",
+  "--name",
+  "s4_feat__specific__s0",
+  "--set",
+  "features.groups=[specific]",
+  "train.seed=0"
+ ],
+ "vocab_size": 50002,
+ "n_params": 6697602,
+ "emb_init_coverage": 0.0,
+ "n_train": 25570,
+ "n_val": 2841,
+ "cupy": "14.2.0"
+}

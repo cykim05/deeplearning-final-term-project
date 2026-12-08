@@ -1,0 +1,39 @@
+name: s2_unit__unit-morph_all__s1
+data:
+  dir: data
+  unit: morph_all
+  min_count: 2
+  max_vocab: 50000
+  num_workers: 8
+model:
+  traits:
+  - expression_2
+  - content_2
+  encoder: bilstm
+  head: mean
+  emb_dim: 128
+  hidden: 128
+  mlp: 128
+  dropout: 0.2
+  emb_init: null
+  emb_freeze: false
+  trait_weights: null
+features:
+  groups: []
+train:
+  seed: 1
+  epochs: 20
+  batch_size: 64
+  lr: 0.002
+  warmup_epochs: 0.5
+  weight_decay: 0.0001
+  clip: 5.0
+  max_len: 1536
+  patience: 4
+  threads: 8
+_cli:
+  config: configs/bilstm.yaml
+  set:
+  - data.unit=morph_all
+  - train.max_len=1536
+  - train.seed=1

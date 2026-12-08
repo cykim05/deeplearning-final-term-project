@@ -1,0 +1,29 @@
+{
+ "name": "s7_char__s2",
+ "started": "2026-12-08 12:39:58",
+ "git": {
+  "commit": "c399ebce68def5164147f39f518da57a366d0862",
+  "dirty": true
+ },
+ "backend": "cupy",
+ "python": "3.11.18",
+ "numpy": "2.4.6",
+ "host": "hai-neurips",
+ "platform": "Linux-5.15.0-181-generic-x86_64-with-glibc2.35",
+ "slurm_job": "98_0",
+ "argv": [
+  "train.py",
+  "--config",
+  "configs/final_char.yaml",
+  "--name",
+  "s7_char__s2",
+  "--set",
+  "train.seed=2"
+ ],
+ "vocab_size": 1606,
+ "n_params": 504962,
+ "emb_init_coverage": 0.0,
+ "n_train": 25570,
+ "n_val": 2841,
+ "cupy": "14.2.0"
+}

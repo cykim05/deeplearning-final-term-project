@@ -1,0 +1,40 @@
+{
+ "config": {
+  "name": "w2v_morph_all",
+  "data": {
+   "dir": "data",
+   "unit": "morph_all",
+   "num_workers": 8
+  },
+  "vocab": {
+   "min_count": 3,
+   "max_vocab": 50000
+  },
+  "model": {
+   "type": "cbow",
+   "hidden_size": 100,
+   "window": 5,
+   "negative": 5
+  },
+  "train": {
+   "epochs": 5,
+   "batch_size": 256,
+   "optimizer": "adam",
+   "lr": 0.005,
+   "sample": 0.0001,
+   "seed": 0,
+   "threads": 4,
+   "log_every": 1000
+  },
+  "_cli": {
+   "config": "configs/w2v_morph.yaml",
+   "set": [
+    "train.threads=4"
+   ]
+  }
+ },
+ "vocab": 11002,
+ "tokens": 3484986,
+ "seconds": 157.5,
+ "anisotropy": 0.09509165585041046
+}

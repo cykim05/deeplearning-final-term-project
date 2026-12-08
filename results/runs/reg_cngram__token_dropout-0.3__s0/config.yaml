@@ -1,0 +1,42 @@
+name: reg_cngram__token_dropout-0.3__s0
+data:
+  dir: data
+  unit: cngram
+  min_count: 5
+  max_vocab: 200000
+  num_workers: 8
+model:
+  traits:
+  - expression_2
+  - content_2
+  encoder: bow
+  head: mean
+  emb_dim: 128
+  hidden: 128
+  mlp: 128
+  dropout: 0.5
+  emb_init: null
+  emb_freeze: false
+  trait_weights: null
+features:
+  groups: []
+train:
+  seed: 0
+  epochs: 30
+  batch_size: 64
+  lr: 0.003
+  warmup_epochs: 0.5
+  weight_decay: 0.0001
+  clip: 5.0
+  max_len: 4000
+  patience: 5
+  token_dropout: 0.3
+  select: mse
+  threads: 8
+_cli:
+  config: configs/bow_cngram.yaml
+  set:
+  - train.token_dropout=0.3
+  - model.dropout=0.5
+  - train.select=mse
+  - train.seed=0

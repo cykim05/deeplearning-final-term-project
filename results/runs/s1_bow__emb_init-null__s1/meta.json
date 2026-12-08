@@ -1,0 +1,30 @@
+{
+ "name": "s1_bow__emb_init-null__s1",
+ "started": "2026-12-08 11:55:10",
+ "git": {
+  "commit": "54c439d7c478c3acd5f509d889f616709ee70181",
+  "dirty": true
+ },
+ "backend": "cupy",
+ "python": "3.11.18",
+ "numpy": "2.4.6",
+ "host": "hai-neurips",
+ "platform": "Linux-5.15.0-181-generic-x86_64-with-glibc2.35",
+ "slurm_job": "87_0",
+ "argv": [
+  "train.py",
+  "--config",
+  "configs/bow.yaml",
+  "--name",
+  "s1_bow__emb_init-null__s1",
+  "--set",
+  "model.emb_init=null",
+  "train.seed=1"
+ ],
+ "vocab_size": 11004,
+ "n_params": 1113586,
+ "emb_init_coverage": 0.0,
+ "n_train": 25570,
+ "n_val": 2841,
+ "cupy": "14.2.0"
+}

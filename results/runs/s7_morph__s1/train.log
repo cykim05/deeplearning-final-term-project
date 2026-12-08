@@ -1,0 +1,12 @@
+[12:39:57] s7_morph__s1: unit=morph_all vocab=13,394 params=1,610,122 backend=cupy emb_init_coverage=0.822
+[12:41:21] epoch=1 loss=1.5411 grad_norm=2.2290 lr=0.0020 sec=79.5000 val_qwk_mean=0.3443 val_qwk_expression_2=0.4692 val_mse_expression_2=0.8344 val_qwk_content_2=0.2195 val_mse_content_2=0.5343
+[12:42:52] epoch=2 loss=1.3248 grad_norm=1.5903 lr=0.0020 sec=90.6000 val_qwk_mean=0.3932 val_qwk_expression_2=0.5051 val_mse_expression_2=0.7844 val_qwk_content_2=0.2813 val_mse_content_2=0.5306
+[12:43:36] epoch=3 loss=1.2471 grad_norm=1.4992 lr=0.0019 sec=44.6000 val_qwk_mean=0.3782 val_qwk_expression_2=0.4893 val_mse_expression_2=0.7498 val_qwk_content_2=0.2671 val_mse_content_2=0.5109
+[12:44:17] epoch=4 loss=1.1656 grad_norm=1.4261 lr=0.0018 sec=40.4000 val_qwk_mean=0.4169 val_qwk_expression_2=0.5432 val_mse_expression_2=0.7618 val_qwk_content_2=0.2906 val_mse_content_2=0.5155
+[12:44:57] epoch=5 loss=1.0847 grad_norm=1.4289 lr=0.0017 sec=40.3000 val_qwk_mean=0.4326 val_qwk_expression_2=0.5570 val_mse_expression_2=0.7499 val_qwk_content_2=0.3083 val_mse_content_2=0.5054
+[12:45:37] epoch=6 loss=0.9965 grad_norm=1.3595 lr=0.0016 sec=40.4000 val_qwk_mean=0.4472 val_qwk_expression_2=0.5657 val_mse_expression_2=0.7634 val_qwk_content_2=0.3287 val_mse_content_2=0.5267
+[12:46:18] epoch=7 loss=0.9222 grad_norm=1.3309 lr=0.0015 sec=40.3000 val_qwk_mean=0.4537 val_qwk_expression_2=0.5664 val_mse_expression_2=0.7898 val_qwk_content_2=0.3410 val_mse_content_2=0.5319
+[12:46:58] epoch=8 loss=0.8628 grad_norm=1.2932 lr=0.0014 sec=40.3000 val_qwk_mean=0.4410 val_qwk_expression_2=0.5556 val_mse_expression_2=0.7868 val_qwk_content_2=0.3264 val_mse_content_2=0.5251
+[12:47:26] epoch=9 loss=0.8105 grad_norm=1.2525 lr=0.0012 sec=27.9000 val_qwk_mean=0.4316 val_qwk_expression_2=0.5440 val_mse_expression_2=0.7830 val_qwk_content_2=0.3191 val_mse_content_2=0.5312
+[12:47:26] 조기 종료: 4 에폭 동안 val mse이(가) 나아지지 않음
+[12:47:26] best val QWK(mean of traits)=0.4326 at epoch 5

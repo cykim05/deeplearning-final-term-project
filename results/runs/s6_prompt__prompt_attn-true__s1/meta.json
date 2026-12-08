@@ -1,0 +1,30 @@
+{
+ "name": "s6_prompt__prompt_attn-true__s1",
+ "started": "2026-12-08 12:34:09",
+ "git": {
+  "commit": "865843689d149760f53b907de687cc739cebe8c0",
+  "dirty": true
+ },
+ "backend": "cupy",
+ "python": "3.11.18",
+ "numpy": "2.4.6",
+ "host": "hai-neurips",
+ "platform": "Linux-5.15.0-181-generic-x86_64-with-glibc2.35",
+ "slurm_job": "91_6",
+ "argv": [
+  "train.py",
+  "--config",
+  "configs/holdout.yaml",
+  "--name",
+  "s6_prompt__prompt_attn-true__s1",
+  "--set",
+  "model.prompt_attn=true",
+  "train.seed=1"
+ ],
+ "vocab_size": 50002,
+ "n_params": 6729602,
+ "emb_init_coverage": 0.0,
+ "n_train": 22658,
+ "n_val": 2841,
+ "cupy": "14.2.0"
+}

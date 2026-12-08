@@ -1,0 +1,43 @@
+name: s4_feat__spelling__s1
+data:
+  dir: data
+  unit: eojeol
+  min_count: 2
+  max_vocab: 50000
+  num_workers: 8
+  holdout_prompts: null
+model:
+  traits:
+  - expression_2
+  - content_2
+  encoder: bilstm
+  head: mean
+  emb_dim: 128
+  hidden: 128
+  mlp: 128
+  dropout: 0.2
+  emb_init: null
+  emb_freeze: false
+  trait_weights: null
+  prompt_attn: false
+features:
+  groups:
+  - spelling
+train:
+  seed: 1
+  epochs: 20
+  batch_size: 64
+  lr: 0.002
+  warmup_epochs: 0.5
+  weight_decay: 0.0001
+  clip: 5.0
+  max_len: 1024
+  patience: 4
+  token_dropout: 0.1
+  select: mse
+  threads: 8
+_cli:
+  config: configs/eojeol.yaml
+  set:
+  - features.groups=[spelling]
+  - train.seed=1

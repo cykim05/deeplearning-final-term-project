@@ -1,0 +1,13 @@
+[11:42:31] s2_unit__unit-eojeol__s2: unit=eojeol vocab=50,002 params=6,696,578 backend=cupy emb_init_coverage=0.000
+[11:43:01] epoch=1 loss=1.6012 grad_norm=1.9127 lr=0.0020 sec=30.5000 val_qwk_mean=0.3183 val_qwk_expression_2=0.4527 val_mse_expression_2=0.8645 val_qwk_content_2=0.1839 val_mse_content_2=0.5491
+[11:43:31] epoch=2 loss=0.9880 grad_norm=1.3394 lr=0.0020 sec=29.5000 val_qwk_mean=0.3914 val_qwk_expression_2=0.4826 val_mse_expression_2=0.7820 val_qwk_content_2=0.3002 val_mse_content_2=0.5434
+[11:44:01] epoch=3 loss=0.6146 grad_norm=1.0797 lr=0.0019 sec=30.5000 val_qwk_mean=0.4319 val_qwk_expression_2=0.5564 val_mse_expression_2=0.8149 val_qwk_content_2=0.3074 val_mse_content_2=0.5641
+[11:44:31] epoch=4 loss=0.3988 grad_norm=0.8960 lr=0.0018 sec=29.7000 val_qwk_mean=0.4381 val_qwk_expression_2=0.5438 val_mse_expression_2=0.8251 val_qwk_content_2=0.3324 val_mse_content_2=0.6389
+[11:45:02] epoch=5 loss=0.2728 grad_norm=0.7563 lr=0.0017 sec=30.7000 val_qwk_mean=0.4304 val_qwk_expression_2=0.5496 val_mse_expression_2=0.8368 val_qwk_content_2=0.3111 val_mse_content_2=0.6272
+[11:45:32] epoch=6 loss=0.2025 grad_norm=0.6906 lr=0.0016 sec=29.8000 val_qwk_mean=0.4499 val_qwk_expression_2=0.5650 val_mse_expression_2=0.8600 val_qwk_content_2=0.3347 val_mse_content_2=0.6904
+[11:46:02] epoch=7 loss=0.1549 grad_norm=0.5657 lr=0.0015 sec=30.6000 val_qwk_mean=0.4284 val_qwk_expression_2=0.5431 val_mse_expression_2=0.8480 val_qwk_content_2=0.3136 val_mse_content_2=0.6352
+[11:46:32] epoch=8 loss=0.1236 grad_norm=0.5028 lr=0.0014 sec=30.2000 val_qwk_mean=0.4369 val_qwk_expression_2=0.5593 val_mse_expression_2=0.8558 val_qwk_content_2=0.3146 val_mse_content_2=0.6391
+[11:47:03] epoch=9 loss=0.1039 grad_norm=0.4396 lr=0.0012 sec=30.6000 val_qwk_mean=0.4393 val_qwk_expression_2=0.5522 val_mse_expression_2=0.8733 val_qwk_content_2=0.3264 val_mse_content_2=0.6718
+[11:47:33] epoch=10 loss=0.0883 grad_norm=0.3894 lr=0.0010 sec=30.1000 val_qwk_mean=0.4399 val_qwk_expression_2=0.5500 val_mse_expression_2=0.8458 val_qwk_content_2=0.3297 val_mse_content_2=0.6553
+[11:47:33] 조기 종료: 4 에폭 동안 val QWK가 늘지 않음
+[11:47:34] best val QWK(mean of traits)=0.4499 at epoch 6
