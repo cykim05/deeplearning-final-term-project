@@ -1,0 +1,3 @@
+# 공정한 비교용: 공식 tfidf 기준선에 같은 임계값 보정만 더한 것.
+name: tfidf_cal
+members: ["baseline:tfidf"]
