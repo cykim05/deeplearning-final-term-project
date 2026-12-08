@@ -1,0 +1,6 @@
+# S1: 교재 4장식 임베딩 평균 + MLP. 가장 단순한 신경망 기준선.
+base: _base.yaml
+name: bow_morph
+data: {unit: morph_all, min_count: 3}
+model: {encoder: bow, emb_dim: 100}
+train: {epochs: 30, lr: 3.0e-3, batch_size: 128}

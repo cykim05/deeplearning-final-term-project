@@ -1,0 +1,57 @@
+"""수치 미분으로 직접 쓴 역전파를 확인한다 (교재 1장 기울기 확인과 같은 방법). float64, CPU."""
+import numpy as np
+import pytest
+
+from aes.models import AESModel
+
+
+def numerical_check(model, loss_fn, rtol=1e-4, atol=1e-6, max_checks=40, seed=0):
+    rng = np.random.default_rng(seed)
+    loss_fn()
+    model.backward()
+    analytic = [g.copy() for g in model.grads]
+    for p, g in zip(model.params, analytic):
+        if p is model.emb.params[0] and model.emb.freeze:
+            continue
+        flat = p.reshape(-1)
+        for k in rng.choice(flat.size, size=min(max_checks, flat.size), replace=False):
+            old = flat[k]
+            h = 1e-6
+            flat[k] = old + h; lp = loss_fn()
+            flat[k] = old - h; lm = loss_fn()
+            flat[k] = old
+            np.testing.assert_allclose(g.reshape(-1)[k], (lp - lm) / (2 * h), rtol=rtol, atol=atol)
+
+
+@pytest.mark.parametrize("encoder", ["bow", "bilstm", "bilstm_attn"])
+@pytest.mark.parametrize("head", ["mean", "soft"])
+@pytest.mark.parametrize("n_feats", [0, 3])
+def test_model_gradients(encoder, head, n_feats):
+    rng = np.random.default_rng(1)
+    V, B, T, K = 17, 3, 6, 2
+    m = AESModel(V, K, encoder=encoder, head=head, emb_dim=5, hidden=4, mlp=6, dropout=0.0,
+                 n_feats=n_feats, seed=0, dtype="float64")
+    m.set_train(False)
+    ids = rng.integers(2, V, (B, T)).astype(np.int32)
+    mask = np.ones((B, T))
+    mask[0, 4:] = 0; mask[1, 2:] = 0                       # 길이가 다른 글
+    ids[mask == 0] = 0
+    feats = rng.standard_normal((B, n_feats)) if n_feats else None
+    if head == "soft":
+        t = rng.random((B, K, 5)); t /= t.sum(-1, keepdims=True)
+    else:
+        t = rng.uniform(1, 5, (B, K))
+    numerical_check(m, lambda: m.forward(ids, mask, t, feats))
+
+
+def test_padding_invariance():
+    """패딩을 더 붙여도 예측이 바뀌지 않아야 한다 (역방향 LSTM과 마스크 확인)."""
+    rng = np.random.default_rng(0)
+    m = AESModel(20, 2, encoder="bilstm_attn", emb_dim=5, hidden=4, mlp=6, dropout=0.0, dtype="float64")
+    m.set_train(False)
+    ids = rng.integers(2, 20, (2, 5)).astype(np.int32)
+    mask = np.ones((2, 5))
+    p1 = m.predict(ids, mask)
+    ids2 = np.concatenate([ids, np.zeros((2, 7), np.int32)], 1)
+    mask2 = np.concatenate([mask, np.zeros((2, 7))], 1)
+    np.testing.assert_allclose(p1, m.predict(ids2, mask2), rtol=1e-10)

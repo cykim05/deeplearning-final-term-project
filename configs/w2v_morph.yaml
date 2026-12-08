@@ -1,0 +1,6 @@
+# Part 1(korean_word2vec)의 CBOW로 AES train 글의 형태소 임베딩을 미리 학습한다.
+name: w2v_morph_all
+data: {dir: data, unit: morph_all, num_workers: 8}
+vocab: {min_count: 3, max_vocab: 50000}
+model: {type: cbow, hidden_size: 100, window: 5, negative: 5}
+train: {epochs: 5, batch_size: 256, optimizer: adam, lr: 0.005, sample: 1.0e-4, seed: 0, threads: 8, log_every: 1000}

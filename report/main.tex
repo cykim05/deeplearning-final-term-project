@@ -1,0 +1,57 @@
+\documentclass{article}
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{kotex}            % 한글 예시 문장
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath,amssymb}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{siunitx}
+
+\makeatletter
+\renewcommand{\@noticestring}{Deep Learning (Fall 2026), Soongsil University. Final project report.}
+\makeatother
+
+\newcommand{\studentid}{00000000}   % 학번
+\newcommand{\repourl}{\url{https://github.com/cykim05/deeplearning-final-term-project}}
+\newcommand{\expr}{\textsc{Expression}}
+\newcommand{\cont}{\textsc{Content}}
+
+\title{TITLE GOES HERE\thanks{To appear at NeurIPS 2029?}}
+
+\author{%
+  Chanyoung Kim \\
+  Department of Computer Science and Engineering\\
+  Soongsil University\\
+  Student ID: \studentid \\
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

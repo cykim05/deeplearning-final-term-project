@@ -1,0 +1,7 @@
+# 파이프라인 확인용 (가짜 데이터 tests/fixtures 또는 실제 데이터 일부). 1분 안에 끝난다.
+base: _base.yaml
+name: smoke
+data: {dir: tests/fixtures, unit: char, min_count: 1}
+model: {emb_dim: 16, hidden: 16, mlp: 16}
+features: {groups: [surface, repetition, keyword]}
+train: {epochs: 2, batch_size: 16, max_len: 200}

@@ -1,0 +1,32 @@
+# 모든 실행의 기본값. 다른 설정 파일은 base: _base.yaml로 이것을 물려받고 바꿀 것만 쓴다.
+name: base
+data:
+  dir: data              # prepare.py 출력 (train/val/test.jsonl)
+  unit: char             # char | jamo | eojeol | morph_all | morph_content  (aes/tokenize.py)
+  min_count: 2
+  max_vocab: 50000
+  num_workers: 8
+model:
+  traits: [expression_2, content_2]   # 하나만 주면 단일 과제
+  encoder: bilstm_attn   # bow | bilstm | bilstm_attn
+  head: mean             # mean (MSE) | soft (채점자 분포 CE)
+  emb_dim: 128
+  hidden: 128
+  mlp: 128
+  dropout: 0.2
+  emb_init: null         # results/w2v/<이름> 이면 pretrain_w2v.py 벡터로 초기화
+  emb_freeze: false
+  trait_weights: null
+features:
+  groups: []             # [surface, repetition, keyword, ...]  (aes/features.py)
+train:
+  seed: 0
+  epochs: 20
+  batch_size: 64
+  lr: 2.0e-3
+  warmup_epochs: 0.5
+  weight_decay: 1.0e-4
+  clip: 5.0
+  max_len: 1024          # 토큰 수 상한 (앞 2/3 + 뒤 1/3)
+  patience: 4
+  threads: 8

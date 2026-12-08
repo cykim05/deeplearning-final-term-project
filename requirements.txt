@@ -1,0 +1,10 @@
+# 딥러닝 라이브러리(PyTorch, TensorFlow, JAX 등)는 쓰지 않는다 (과제 규칙, tests/test_rules.py가 확인).
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.3        # 공식 evaluate.py의 QWK, 기준선 Ridge
+pyyaml>=6.0
+kiwipiepy>=0.20          # 형태소 분석 (Part 1과 같은 토크나이저)
+matplotlib>=3.8
+pytest>=8.0
+# GPU: 교재 common/np.py처럼 numpy 대신 cupy를 쓴다. CUDA 버전에 맞춰 하나만 설치.
+# cupy-cuda12x>=13.0

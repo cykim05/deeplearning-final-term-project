@@ -1,0 +1,4 @@
+# S2: 교재 6장 LSTM을 양방향으로. 마스크 평균 풀링.
+base: _base.yaml
+name: bilstm_char
+model: {encoder: bilstm}

@@ -1,0 +1,4 @@
+# S3: 교재 8장 어텐션 풀링. 어텐션 가중치를 분석(어느 토큰을 보고 점수를 매기나)에 쓴다.
+base: _base.yaml
+name: bilstm_attn_char
+model: {encoder: bilstm_attn}
