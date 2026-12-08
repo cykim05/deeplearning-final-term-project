@@ -55,3 +55,24 @@ def test_padding_invariance():
     ids2 = np.concatenate([ids, np.zeros((2, 7), np.int32)], 1)
     mask2 = np.concatenate([mask, np.zeros((2, 7))], 1)
     np.testing.assert_allclose(p1, m.predict(ids2, mask2), rtol=1e-10)
+
+
+@pytest.mark.parametrize("head", ["mean", "soft"])
+def test_prompt_attention_gradients(head):
+    """지시문 조건 어텐션: 임베딩 기울기가 글과 지시문 두 쓰임에서 모두 들어오는지까지 확인."""
+    rng = np.random.default_rng(2)
+    V, B, T, P, K = 17, 3, 6, 4, 2
+    m = AESModel(V, K, encoder="bilstm_attn", head=head, emb_dim=5, hidden=4, mlp=6, dropout=0.0,
+                 prompt_attn=True, seed=0, dtype="float64")
+    m.set_train(False)
+    ids = rng.integers(2, V, (B, T)).astype(np.int32)
+    mask = np.ones((B, T)); mask[0, 3:] = 0
+    ids[mask == 0] = 0
+    pids = rng.integers(2, V, (B, P)).astype(np.int32)
+    pmask = np.ones((B, P)); pmask[1, 2:] = 0
+    pids[pmask == 0] = 0
+    if head == "soft":
+        t = rng.random((B, K, 5)); t /= t.sum(-1, keepdims=True)
+    else:
+        t = rng.uniform(1, 5, (B, K))
+    numerical_check(m, lambda: m.forward(ids, mask, t, None, pids, pmask))

@@ -132,6 +132,42 @@ class AttentionPool:
         return a[:, :, None] * dc[:, None, :] + ds[:, :, None] * q[None, None, :]
 
 
+class PromptAttentionPool:
+    """지시문 조건 어텐션 풀링. 교재 8장 Attention에서 디코더 은닉 상태 h가 하던 '질의' 자리에 지시문 벡터를 넣는다.
+
+    u = q + p Wp            (p: 지시문·핵심어 토큰 임베딩의 평균, 글마다 다름)
+    s_t = hs_t · u,  a = softmax(s, 패딩 제외),  c = Σ_t a_t hs_t
+
+    지시문이 같으면 질의도 같으므로, 모델은 "이 지시문에서 무엇이 구체적인 설명인가"를 지시문 벡터로부터 일반화해야 한다.
+    처음 보는 지시문에서도 p는 만들 수 있다 (핵심어가 어휘에 있으면).
+    """
+
+    def __init__(self, q, Wp):
+        self.params = [q, Wp]
+        self.grads = [np.zeros_like(q), np.zeros_like(Wp)]
+        self.cache, self.attention = None, None
+
+    def forward(self, hs, mask, p):
+        q, Wp = self.params
+        u = q[None, :] + p @ Wp                            # (B, 2H)
+        s = (hs * u[:, None, :]).sum(axis=2)               # (B, T)
+        s = np.where(mask > 0, s, -1e9)
+        a = softmax(s, axis=1) * mask
+        self.cache, self.attention = (hs, a, u, p), a
+        return (hs * a[:, :, None]).sum(axis=1)
+
+    def backward(self, dc):
+        """→ (dhs, dp)"""
+        hs, a, u, p = self.cache
+        q, Wp = self.params
+        da = (hs * dc[:, None, :]).sum(axis=2)
+        ds = a * (da - (a * da).sum(axis=1, keepdims=True))
+        du = np.einsum("bt,bth->bh", ds, hs)
+        self.grads[0][...] = du.sum(axis=0)
+        self.grads[1][...] = p.T @ du
+        return a[:, :, None] * dc[:, None, :] + ds[:, :, None] * u[:, None, :], du @ Wp.T
+
+
 class MSELoss:
     """y (B, K) 예측, t (B, K) 목표. 특성별 가중치 w (K,)."""
 

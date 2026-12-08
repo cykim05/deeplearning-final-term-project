@@ -6,6 +6,10 @@
 
 남기는 것: config.yaml, meta.json, train.log, history.csv, val_pred.csv, metrics_val.json,
 vocab.json, model.npz(.gitignore). test는 건드리지 않는다. test 예측은 predict.py로 따로 만든다.
+
+data.holdout_prompts = [P03, ...]를 주면 그 지시문의 train 글을 통째로 학습에서 빼고 '가짜 unseen' 집합으로 따로 잰다
+(holdout_pred.csv, metrics_holdout.json). 처음 보는 지시문에 대한 일반화를 test를 보지 않고 비교하기 위해서다.
+선택(조기 종료)은 여전히 val로 한다.
 """
 import json
 
@@ -32,6 +36,11 @@ def main():
     traits, m = P.traits_of(cfg), cfg["model"]
     train_df, val_df = P.load(cfg, "train"), P.load(cfg, "val")
     tr_tok, va_tok = P.tokens_for(cfg, "train", train_df), P.tokens_for(cfg, "val", val_df)
+    hold = cfg["data"].get("holdout_prompts") or []
+    if hold:
+        is_h = train_df.prompt_id.isin(hold).to_numpy()
+        ho_df, ho_tok = train_df[is_h].reset_index(drop=True), [t for t, h in zip(tr_tok, is_h) if h]
+        train_df, tr_tok = train_df[~is_h].reset_index(drop=True), [t for t, h in zip(tr_tok, is_h) if not h]
     vocab = Vocab.build(tr_tok, cfg["data"].get("min_count", 2), cfg["data"].get("max_vocab"))
     vocab.save(out / "vocab.json")
     tr_seq, va_seq = [vocab.encode(d) for d in tr_tok], [vocab.encode(d) for d in va_tok]
@@ -42,19 +51,28 @@ def main():
                      emb_dim=m.get("emb_dim", 128), hidden=m.get("hidden", 128), mlp=m.get("mlp", 128),
                      dropout=m.get("dropout", 0.2), n_feats=n_feats, emb_init=E,
                      emb_freeze=m.get("emb_freeze", False), trait_weights=m.get("trait_weights"),
-                     seed=cfg["train"]["seed"])
+                     prompt_attn=m.get("prompt_attn", False), seed=cfg["train"]["seed"])
     n_params = int(sum(p.size for p in model.params))
     meta = write_run_meta(out, cfg, vocab_size=len(vocab), n_params=n_params, emb_init_coverage=round(hit, 4),
                           n_train=len(train_df), n_val=len(val_df))
     log(f"{cfg['name']}: unit={cfg['data']['unit']} vocab={len(vocab):,} params={n_params:,} "
         f"backend={meta['backend']} emb_init_coverage={hit:.3f}")
     history, best_epoch, pred = fit(model, tr_seq, y, va_seq, val_df, traits, cfg, log,
-                              feat(train_df) if feat else None, feat(val_df) if feat else None)
+                              feat(train_df) if feat else None, feat(val_df) if feat else None,
+                              P.prompt_seqs(cfg, train_df, vocab), P.prompt_seqs(cfg, val_df, vocab))
     pd.DataFrame(history).to_csv(out / "history.csv", index=False)
     pd.DataFrame({"id": val_df.id, **{t: pred[:, j] for j, t in enumerate(traits)}}).to_csv(out / "val_pred.csv", index=False)
     best_row = history[best_epoch - 1]
     (out / "metrics_val.json").write_text(json.dumps(best_row, indent=1))
     numpy.savez_compressed(out / "model.npz", **model.state())
+    if hold:
+        from aes.trainer import predict, val_scores
+        hp = predict(model, [vocab.encode(d) for d in ho_tok], feat(ho_df) if feat else None,
+                     max_len=cfg["train"].get("max_len"), pseqs=P.prompt_seqs(cfg, ho_df, vocab))
+        pd.DataFrame({"id": ho_df.id, **{t: hp[:, j] for j, t in enumerate(traits)}}).to_csv(out / "holdout_pred.csv", index=False)
+        sc = val_scores(ho_df, hp, traits)
+        (out / "metrics_holdout.json").write_text(json.dumps({f"holdout_qwk_{t}": sc[t]["qwk"] for t in traits}, indent=1))
+        log("holdout " + " ".join(f"{t}={sc[t]['qwk']:.4f}" for t in traits))
     log(f"best val QWK(mean of traits)={best_row['val_qwk_mean']:.4f} at epoch {best_epoch}")
 
 

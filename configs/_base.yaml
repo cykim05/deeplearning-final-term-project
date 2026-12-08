@@ -6,6 +6,7 @@ data:
   min_count: 2
   max_vocab: 50000
   num_workers: 8
+  holdout_prompts: null  # train에서 통째로 뺄 지시문 id 목록 (가짜 unseen 평가, train.py)
 model:
   traits: [expression_2, content_2]   # 하나만 주면 단일 과제
   encoder: bilstm_attn   # bow | bilstm | bilstm_attn
@@ -17,6 +18,7 @@ model:
   emb_init: null         # results/w2v/<이름> 이면 pretrain_w2v.py 벡터로 초기화
   emb_freeze: false
   trait_weights: null
+  prompt_attn: false     # 어텐션 질의를 지시문 벡터로 조건화 (bilstm_attn 전용, S6)
 features:
   groups: []             # [surface, repetition, keyword, ...]  (aes/features.py)
 train:

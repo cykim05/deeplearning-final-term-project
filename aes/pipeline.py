@@ -61,6 +61,16 @@ def embedding_init(cfg, vocab: Vocab):
     return E, hit / max(len(vocab) - 2, 1)
 
 
+def prompt_seqs(cfg, df, vocab: Vocab):
+    """model.prompt_attn용: 글마다 (지시문 + 핵심어) 토큰 id 목록. 지시문은 60개뿐이라 캐시 없이 바로 토큰화한다."""
+    if not cfg["model"].get("prompt_attn"):
+        return None
+    texts = [p + " " + " ".join(k.split("(")[0] for k in (kw or [])) for p, kw in zip(df.prompt, df.keywords)]
+    uniq = sorted(set(texts))
+    tok = dict(zip(uniq, Tokenizer(cfg["data"]["unit"], 1).batch(uniq)))
+    return [vocab.encode(tok[t]) or [1] for t in texts]
+
+
 def feature_fn(cfg, train_df):
     groups = cfg.get("features", {}).get("groups") or []
     if not groups:

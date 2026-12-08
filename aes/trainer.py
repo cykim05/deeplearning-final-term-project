@@ -19,7 +19,14 @@ from .optimizer import AdamW, clip_grads
 from .vocab import length_buckets, pad_batch
 
 
-def predict(model, seqs, feats=None, batch_size=64, max_len=None):
+def _prompts(pseqs, idx):
+    if pseqs is None:
+        return None, None
+    pids, pmask = pad_batch([pseqs[i] for i in idx])
+    return to_gpu(pids), to_gpu(pmask)
+
+
+def predict(model, seqs, feats=None, batch_size=64, max_len=None, pseqs=None):
     model.set_train(False)
     out = numpy.zeros((len(seqs), model.n_traits), numpy.float32)
     order = numpy.argsort([len(s) for s in seqs])
@@ -27,7 +34,7 @@ def predict(model, seqs, feats=None, batch_size=64, max_len=None):
         idx = order[k:k + batch_size]
         ids, mask = pad_batch([seqs[i] for i in idx], max_len)
         f = to_gpu(feats[idx]) if feats is not None else None
-        out[idx] = to_cpu(model.predict(to_gpu(ids), to_gpu(mask), f))
+        out[idx] = to_cpu(model.predict(to_gpu(ids), to_gpu(mask), f, *_prompts(pseqs, idx)))
     return out
 
 
@@ -38,7 +45,8 @@ def val_scores(val_df, pred, traits):
     return score(val_df[val_df.columns.intersection(["id", *traits, *[t + "_raters" for t in traits]])], p)
 
 
-def fit(model, train_seqs, train_y, val_seqs, val_df, traits, cfg, log, train_feats=None, val_feats=None):
+def fit(model, train_seqs, train_y, val_seqs, val_df, traits, cfg, log, train_feats=None, val_feats=None,
+        train_prompts=None, val_prompts=None):
     t = cfg["train"]
     rng = numpy.random.default_rng(t["seed"])
     opt = AdamW(lr=t["lr"], weight_decay=t.get("weight_decay", 0.0))
@@ -56,12 +64,12 @@ def fit(model, train_seqs, train_y, val_seqs, val_df, traits, cfg, log, train_fe
             f = to_gpu(train_feats[idx]) if train_feats is not None else None
             # 선형 warmup 뒤 코사인 감소
             lr = t["lr"] * (step / max(warm, 1) if step < warm else 0.5 * (1 + numpy.cos(numpy.pi * (step - warm) / max(total - warm, 1))))
-            losses.append(model.forward(to_gpu(ids), to_gpu(mask), to_gpu(train_y[idx]), f))
+            losses.append(model.forward(to_gpu(ids), to_gpu(mask), to_gpu(train_y[idx]), f, *_prompts(train_prompts, idx)))
             model.backward()
             gnorms.append(clip_grads(model.grads, t.get("clip", 5.0)))
             opt.update(model.params, model.grads, model.decay_mask, lr=lr)
             step += 1
-        pred = predict(model, val_seqs, val_feats, max_len=t.get("max_len"))
+        pred = predict(model, val_seqs, val_feats, max_len=t.get("max_len"), pseqs=val_prompts)
         sc = val_scores(val_df, pred, traits)
         qwk = float(numpy.mean([sc[x]["qwk"] for x in traits]))
         crit = -float(numpy.mean([sc[x]["mse"] for x in traits])) if t.get("select", "qwk") == "mse" else qwk
