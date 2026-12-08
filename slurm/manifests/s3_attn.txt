@@ -1,0 +1,6 @@
+train.py --config configs/bilstm_attn.yaml --name s3_attn__unit-char__s0 --set data.unit=char train.max_len=1536 train.seed=0
+train.py --config configs/bilstm_attn.yaml --name s3_attn__unit-char__s1 --set data.unit=char train.max_len=1536 train.seed=1
+train.py --config configs/bilstm_attn.yaml --name s3_attn__unit-char__s2 --set data.unit=char train.max_len=1536 train.seed=2
+train.py --config configs/bilstm_attn.yaml --name s3_attn__unit-morph_all__s0 --set data.unit=morph_all train.max_len=1536 train.seed=0
+train.py --config configs/bilstm_attn.yaml --name s3_attn__unit-morph_all__s1 --set data.unit=morph_all train.max_len=1536 train.seed=1
+train.py --config configs/bilstm_attn.yaml --name s3_attn__unit-morph_all__s2 --set data.unit=morph_all train.max_len=1536 train.seed=2
