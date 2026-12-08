@@ -6,5 +6,6 @@ pyyaml>=6.0
 kiwipiepy>=0.20          # 형태소 분석 (Part 1과 같은 토크나이저)
 matplotlib>=3.8
 pytest>=8.0
+pymupdf>=1.24           # analysis/check_figures.py (그림·PDF 렌더링 확인)
 # GPU: 교재 common/np.py처럼 numpy 대신 cupy를 쓴다. CUDA 버전에 맞춰 하나만 설치.
 # cupy-cuda12x>=13.0

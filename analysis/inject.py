@@ -47,9 +47,12 @@ def spelling(text, k, rng):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--runs", nargs="+", required=True)
+    ap.add_argument("--runs", nargs="+", default=[])
     ap.add_argument("--n", type=int, default=400)
+    ap.add_argument("--plot-only", action="store_true", help="results/tables/inject.csv에서 그림만 다시 그린다")
     args = ap.parse_args()
+    if args.plot_only:
+        return plot(pd.read_csv(ROOT / "results" / "tables" / "inject.csv"))
     va = pd.read_json(ROOT / "data" / "val.jsonl", lines=True)
     clean = va[va.expression_2_raters.apply(lambda r: min(r) == 5)].sample(n=args.n, random_state=0).reset_index(drop=True)
     rows = []
@@ -66,7 +69,10 @@ def main():
                 print(rows[-1], flush=True)
     out = pd.DataFrame(rows)
     out.to_csv(ROOT / "results" / "tables" / "inject.csv", index=False)
+    plot(out)
 
+
+def plot(out):
     plt = setup()
     fig, axes = plt.subplots(1, 2, figsize=(5.5, 2.0), sharey=True)
     for ax, kind in zip(axes, ("spacing", "spelling")):

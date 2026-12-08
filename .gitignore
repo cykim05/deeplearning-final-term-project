@@ -20,3 +20,4 @@ report/build/
 *.out
 *.synctex.gz
 !results/**/*.log
+results/figures/render_check/
