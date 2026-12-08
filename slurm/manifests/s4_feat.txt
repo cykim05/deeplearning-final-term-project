@@ -1,0 +1,12 @@
+train.py --config configs/eojeol.yaml --name s4_feat__spelling__s0 --set features.groups=[spelling] train.seed=0
+train.py --config configs/eojeol.yaml --name s4_feat__spelling__s1 --set features.groups=[spelling] train.seed=1
+train.py --config configs/eojeol.yaml --name s4_feat__spelling__s2 --set features.groups=[spelling] train.seed=2
+train.py --config configs/eojeol.yaml --name s4_feat__specific__s0 --set features.groups=[specific] train.seed=0
+train.py --config configs/eojeol.yaml --name s4_feat__specific__s1 --set features.groups=[specific] train.seed=1
+train.py --config configs/eojeol.yaml --name s4_feat__specific__s2 --set features.groups=[specific] train.seed=2
+train.py --config configs/eojeol.yaml --name s4_feat__keyword__s0 --set features.groups=[keyword] train.seed=0
+train.py --config configs/eojeol.yaml --name s4_feat__keyword__s1 --set features.groups=[keyword] train.seed=1
+train.py --config configs/eojeol.yaml --name s4_feat__keyword__s2 --set features.groups=[keyword] train.seed=2
+train.py --config configs/eojeol.yaml --name s4_feat__all__s0 --set features.groups=[surface,repetition,keyword,spelling,specific] train.seed=0
+train.py --config configs/eojeol.yaml --name s4_feat__all__s1 --set features.groups=[surface,repetition,keyword,spelling,specific] train.seed=1
+train.py --config configs/eojeol.yaml --name s4_feat__all__s2 --set features.groups=[surface,repetition,keyword,spelling,specific] train.seed=2

@@ -1,0 +1,7 @@
+# S3 이후 비교의 공통 기준: S2에서 가장 나은 단위(어절) + 정규화 탐색(reg_probe)에서 고른 토큰 드롭아웃과 mse 선택.
+# 단계마다 이 파일에서 하나만 바꾼다 (--set).
+base: _base.yaml
+name: eojeol
+data: {unit: eojeol}
+model: {encoder: bilstm}
+train: {token_dropout: 0.1, select: mse}

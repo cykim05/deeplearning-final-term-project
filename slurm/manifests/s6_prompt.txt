@@ -1,0 +1,6 @@
+train.py --config configs/holdout.yaml --name s6_prompt__prompt_attn-false__s0 --set model.prompt_attn=false train.seed=0
+train.py --config configs/holdout.yaml --name s6_prompt__prompt_attn-false__s1 --set model.prompt_attn=false train.seed=1
+train.py --config configs/holdout.yaml --name s6_prompt__prompt_attn-false__s2 --set model.prompt_attn=false train.seed=2
+train.py --config configs/holdout.yaml --name s6_prompt__prompt_attn-true__s0 --set model.prompt_attn=true train.seed=0
+train.py --config configs/holdout.yaml --name s6_prompt__prompt_attn-true__s1 --set model.prompt_attn=true train.seed=1
+train.py --config configs/holdout.yaml --name s6_prompt__prompt_attn-true__s2 --set model.prompt_attn=true train.seed=2

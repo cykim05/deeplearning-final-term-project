@@ -1,0 +1,3 @@
+train.py --config configs/eojeol.yaml --name s5_soft__s0 --set model.head=soft train.seed=0
+train.py --config configs/eojeol.yaml --name s5_soft__s1 --set model.head=soft train.seed=1
+train.py --config configs/eojeol.yaml --name s5_soft__s2 --set model.head=soft train.seed=2

@@ -1,0 +1,6 @@
+train.py --config configs/eojeol.yaml --name s5_single__expression__s0 --set model.traits=[expression_2] train.seed=0
+train.py --config configs/eojeol.yaml --name s5_single__expression__s1 --set model.traits=[expression_2] train.seed=1
+train.py --config configs/eojeol.yaml --name s5_single__expression__s2 --set model.traits=[expression_2] train.seed=2
+train.py --config configs/eojeol.yaml --name s5_single__content__s0 --set model.traits=[content_2] train.seed=0
+train.py --config configs/eojeol.yaml --name s5_single__content__s1 --set model.traits=[content_2] train.seed=1
+train.py --config configs/eojeol.yaml --name s5_single__content__s2 --set model.traits=[content_2] train.seed=2

@@ -1,0 +1,5 @@
+# S6: train 지시문 54개 중 6개(numpy default_rng(0)으로 고름)를 통째로 빼서 가짜 unseen으로 잰다.
+base: eojeol.yaml
+name: eojeol_holdout
+data: {holdout_prompts: [P04, P18, P20, P31, P36, P48]}
+model: {encoder: bilstm_attn}

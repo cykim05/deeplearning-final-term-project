@@ -1,0 +1,6 @@
+train.py --config configs/eojeol.yaml --name s3_pool__encoder-bilstm__s0 --set model.encoder=bilstm train.seed=0
+train.py --config configs/eojeol.yaml --name s3_pool__encoder-bilstm__s1 --set model.encoder=bilstm train.seed=1
+train.py --config configs/eojeol.yaml --name s3_pool__encoder-bilstm__s2 --set model.encoder=bilstm train.seed=2
+train.py --config configs/eojeol.yaml --name s3_pool__encoder-bilstm_attn__s0 --set model.encoder=bilstm_attn train.seed=0
+train.py --config configs/eojeol.yaml --name s3_pool__encoder-bilstm_attn__s1 --set model.encoder=bilstm_attn train.seed=1
+train.py --config configs/eojeol.yaml --name s3_pool__encoder-bilstm_attn__s2 --set model.encoder=bilstm_attn train.seed=2
