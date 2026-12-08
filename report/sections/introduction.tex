@@ -14,8 +14,8 @@ Each step changes one thing, so the steps form an ablation.
 
 Our main findings are:
 \begin{itemize}
-  \item \textbf{Grammar lives in characters, specificity in morphemes.} The input unit interacts with the trait (Figure~\ref{fig:units}).
-        Character and jamo BiLSTMs are the best \expr{} models and the worst \cont{} models; morpheme models are the reverse.
+  \item \textbf{Grammar lives in characters, specificity in words.} The input unit interacts with the trait (Figure~\ref{fig:units}).
+        Character and jamo BiLSTMs are the best \expr{} models and the worst \cont{} models; word-level models (eojeol and morpheme units) are the reverse.
         A controlled error-injection test shows why: deleting word spaces lowers the character model's grammar score steeply but leaves the morpheme models exactly unchanged, because the morphological analyser discards spacing.
   \item \textbf{A morphological analyser makes a good spelling checker.} Four features derived from Kiwi's re-spacing and typo correction raise an eojeol BiLSTM's \expr{} QWK from 0.56 to 0.62 on validation, the largest single gain in the ablation.
   \item \textbf{Calibrate before you compare.} Re-fitting the four rounding boundaries on validation data raises even the official tf-idf baseline from 0.48 to 0.60 (\expr{}) on validation.

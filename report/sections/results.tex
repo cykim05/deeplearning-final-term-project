@@ -17,7 +17,7 @@
 \paragraph{Main result.}
 Table~\ref{tab:main} reports the test scores.
 The final model (char and eojeol BiLSTMs with Kiwi features, five seeds each, calibrated boundaries) reaches QWK 0.667 on \expr{} and 0.417 on \cont{}, against 0.481 and 0.254 for the official tf-idf baseline.
-This closes 40\% and 51\% of the gap between that baseline and human agreement (0.945, 0.575).
+This closes 40\% and 51\% of the gap between that baseline and human agreement (0.945, 0.575); measured from tf-idf with the same calibration, it closes 22\% and 24\%.
 Without calibration, with the official rounding, the same ensemble still scores 0.604 and 0.310.
 Calibration explains part of the gain over the official baseline but not all of it: against tf-idf \emph{with the same calibration} the final model is ahead by $+0.078$ on \expr{} and $+0.049$ on \cont{}, and the paired-bootstrap intervals exclude zero on all, seen and unseen essays (Figure~\ref{fig:forest}; numbers in Table~\ref{tab:paired}).
 Calibration spreads the predictions toward the extreme scores (Figure~\ref{fig:calibration}); this raises MSE, so we report MSE without and with it.
@@ -57,12 +57,13 @@ The largest single gain comes from the Kiwi spelling features ($+0.064$ \expr{})
   \label{fig:units}
 \end{figure}
 
-\paragraph{Grammar lives in characters, specificity in morphemes (Figure~\ref{fig:units}).}
+\paragraph{Grammar lives in characters, specificity in words (Figure~\ref{fig:units}).}
 On \expr{}, the character and jamo BiLSTMs (0.626, 0.623) beat the eojeol model (0.563) and the morpheme models (0.448, 0.401) by a wide margin.
 On \cont{} the order flips: morpheme and eojeol models (0.349, 0.346) beat character and jamo (0.320, 0.308).
-The \cont{} differences are small, so we test the crossover directly: with each unit's seeds averaged and essays resampled 1{,}000 times, the char-minus-morph difference is $+0.175$ $[0.145, 0.205]$ on \expr{}, $-0.027$ $[-0.050, -0.002]$ on \cont{}, and the interaction $+0.202$ $[0.163, 0.242]$ (\texttt{results/tables/interaction.csv}; the other unit pairs agree).
+The \cont{} differences are small, so we test the crossover directly: with each unit's seeds averaged and essays resampled 1{,}000 times, the char-minus-morph difference is $+0.175$ $[0.145, 0.205]$ on \expr{}, $-0.027$ $[-0.050, -0.002]$ on \cont{}, and the interaction $+0.202$ $[0.163, 0.242]$. Against the word-level units together (mean of eojeol and morpheme) the interaction is $+0.149$ $[0.114, 0.183]$, with \cont{} favouring words by $0.026$ $[0.003, 0.049]$ (\texttt{results/tables/interaction.csv}; the other unit pairs agree).
 The grammar side of the claim is therefore strong and the specificity side is real but small.
-The final ensemble follows from this: the selection on validation kept the char model (the best \expr{} unit) and the eojeol model (the best \cont{} unit among those with features) for both traits.
+Eojeol and morpheme units are equally good for \cont{} (0.346 vs 0.349), so we read the result as ``specificity in words rather than in morphemes specifically.
+The final ensemble follows from this: the selection on validation kept the char model (the best \expr{} unit) and the eojeol model (the best word-level \cont{} unit once features are added: 0.397 vs 0.392 for morphemes, S7) for both traits.
 
 \begin{figure}[t]
   \centering

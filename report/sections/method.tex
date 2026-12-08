@@ -11,7 +11,7 @@ The split is fixed: 25{,}570 training and 2{,}841 validation essays from 54 prom
 The target of a regression head is the mean of the two raters (0.5 steps).
 The official metric rounds a prediction with $\lfloor x+0.5\rfloor$, computes quadratic weighted kappa (QWK)~\citep{cohen1968weighted} against \emph{each} rater and averages the two.
 We report this QWK with a 1{,}000-sample bootstrap 95\% interval, and the MSE of the unrounded prediction against the rater mean.
-Inter-rater QWK on test is 0.945 for \expr{} and 0.575 for \cont{}; we use it as a reference ceiling.
+Inter-rater QWK on test is 0.945 for \expr{} and 0.575 for \cont{}; we report it as a reference (inter-rater agreement), not as a strict ceiling: a model is compared with each rater and trained on their mean, so in principle it can exceed the agreement between the two.
 
 \subsection{Input units}
 A Korean essay can be cut at several granularities, and each keeps or discards different evidence about grammar (Table~\ref{tab:units}).

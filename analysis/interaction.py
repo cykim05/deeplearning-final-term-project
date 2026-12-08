@@ -19,7 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from aes import decode  # noqa: E402
 
-PAIRS = [("char", "morph_all"), ("jamo", "morph_all"), ("char", "eojeol"), ("char", "morph_content")]
+# "word" = 단어 수준 단위(eojeol, morph_all)의 QWK 평균 (두 단위를 하나의 비교 대상으로)
+WORD = ("eojeol", "morph_all")
+PAIRS = [("char", "word"), ("char", "morph_all"), ("jamo", "morph_all"), ("char", "eojeol"), ("char", "morph_content")]
 TRAITS = ["expression_2", "content_2"]
 
 
@@ -30,7 +32,7 @@ def unit_pred(unit, trait):
 
 def main(n_boot=1000):
     gold = pd.read_json(ROOT / "data" / "val.jsonl", lines=True).set_index("id")
-    units = sorted({u for p in PAIRS for u in p})
+    units = sorted({u for p in PAIRS for u in p if u != "word"} | set(WORD))
     ids = unit_pred("char", TRAITS[0]).index
     cut, R = {}, {}
     for t in TRAITS:
@@ -38,7 +40,10 @@ def main(n_boot=1000):
         for u in units:
             p = unit_pred(u, t).loc[ids].to_numpy(float)
             cut[u, t] = decode._cut(p, decode.fit(p, R[t]))
-    q = lambda u, t, i: decode._qwk_raters(cut[u, t][i], R[t][i])  # noqa: E731
+    def q(u, t, i):
+        if u == "word":
+            return float(np.mean([q(w, t, i) for w in WORD]))
+        return decode._qwk_raters(cut[u, t][i], R[t][i])
     rng = np.random.default_rng(0)
     boots = [rng.integers(0, len(ids), len(ids)) for _ in range(n_boot)]
     full = np.arange(len(ids))

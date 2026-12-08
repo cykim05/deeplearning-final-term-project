@@ -2,7 +2,8 @@
 
 - pdffonts: 모든 글꼴이 내장(emb=yes)이고, Type 3 글꼴이나 OpenType으로 감싼 CFF 글꼴("CID Type 0C (OT)", MuPDF에서 깨짐)이
   없고, pdffonts가 경고(글꼴 형식 불일치)를 내지 않는지. TeX가 넣는 일반 CFF 글꼴("CID Type 0C")은 정상이다.
-- pymupdf와 poppler(pdftoppm) 두 렌더러로 첫 쪽을 PNG로 그린다 (results/figures/render_check/)
+- pymupdf와 poppler(pdftoppm) 두 렌더러로 첫 쪽을 PNG로 그린다 (results/figures/render_check/).
+  보고서는 표·그림 참조가 많은 쪽(연구 질문 표가 있는 쪽)도 그려 링크 표시를 눈으로 확인한다
 - pymupdf로 뽑은 글자에 대체 문자(U+FFFD)가 없는지
 
     python analysis/check_figures.py [PDF ...]   (기본: report/figures/*.pdf, report/build/main.pdf)
@@ -32,6 +33,11 @@ def check(pdf: Path) -> list[str]:
     OUT.mkdir(parents=True, exist_ok=True)
     doc = pymupdf.open(pdf)
     doc[0].get_pixmap(dpi=100).save(OUT / f"{pdf.stem}_mupdf.png")
+    for i, page in enumerate(doc):
+        if i and "research questions" in page.get_text():
+            page.get_pixmap(dpi=100).save(OUT / f"{pdf.stem}_p{i + 1}_mupdf.png")
+            subprocess.run(["pdftoppm", "-png", "-r", "100", "-f", str(i + 1), "-l", str(i + 1), "-singlefile", str(pdf),
+                            str(OUT / f"{pdf.stem}_p{i + 1}_poppler")], check=True)
     text = "".join(p.get_text() for p in doc)
     if "�" in text:
         problems.append("pymupdf가 뽑은 글자에 대체 문자(U+FFFD)가 있음")

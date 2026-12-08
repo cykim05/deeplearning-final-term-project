@@ -21,7 +21,7 @@ Table~\ref{tab:rq} answers the questions posed by the course task in one line ea
       Yes: all paired-bootstrap intervals against the baselines exclude zero, and seed s.d. (0.003--0.010) is far below the gaps. Where raters disagree, 81\% of the final \cont{} predictions fall between the two raters. &
       Tab.~\ref{tab:paired}, \ref{tab:noise} \\
     RQ4 Why is unseen harder? Does the prompt help? &
-      Specificity depends on prompt-specific vocabulary; the prompt's mean score explains little (ICC 0.04). Unseen prompts are among the hardest for every model, but the gap is far smaller than tf-idf's (\cont{} 0.429 $\to$ 0.286 vs 0.273 $\to$ 0.061). Prompt-conditioned attention did not help. &
+      Specificity depends on prompt-specific vocabulary; the prompt's mean score explains little (ICC 0.04). Unseen prompts are among the hardest for every model, but the gap is smaller than for tf-idf with the same calibration (\cont{} seen $\to$ unseen 0.429 $\to$ 0.286 vs 0.391 $\to$ 0.141; unseen difference $+0.145$ $[0.093, 0.200]$). Prompt-conditioned attention did not help. &
       Fig.~\ref{fig:prompts}; Tab.~\ref{tab:main}, \ref{tab:ablation} (S6) \\
     RQ5 Multi-task vs single-task? &
       Same accuracy (within one s.d.), but the shared encoder lets spacing errors lower the specificity score ($-0.155$ vs $-0.019$ for a content-only char model). &
@@ -41,7 +41,8 @@ Specificity is thus topical content in context, which helps explain why word and
 
 \paragraph{RQ3: label noise.}
 \cont{} raters give different integer scores on half of the test essays (2{,}054 of 4{,}000).
-On those essays the two raters agree with each other at QWK 0.280; the final model agrees with them at 0.362, and 81\% of its rounded predictions lie between the two raters' scores (tf-idf with calibration: 78\%; Table~\ref{tab:noise}).
+On those essays the final model agrees with the raters at QWK 0.362, and 81\% of its rounded predictions lie between the two raters' scores (tf-idf with calibration: 78\%; Table~\ref{tab:noise}).
+The raters agree with each other on the same essays at only 0.280, but this is low by construction, because the essays were selected for disagreement; it is not a fair human baseline, and the higher model value does not mean the model beats the raters.
 On essays where the raters agree, the model reaches 0.485.
 Its confusions resemble those between the raters, mostly one point apart, but it rarely predicts a 5 for \cont{} (Figure~\ref{fig:confusion}).
 Training on the raters' distribution instead of their mean (soft head) did not help (Table~\ref{tab:ablation}, S5): with only two raters the distribution adds little beyond the mean.
@@ -61,7 +62,7 @@ Which prompt an essay answers explains little of the score variance: the intracl
 So the seen-prompt performance is not mainly ``recognising the prompt''.
 It is more likely that what counts as a \emph{specific} explanation is prompt-dependent vocabulary that the model learned for each training prompt.
 Our prompt-conditioned attention was meant to transfer this through the prompt text, but on six training prompts held out as pseudo-unseen it changed \cont{} QWK from 0.070 to 0.076 (three seeds each), within noise.
-Even so, the final model is far less prompt-bound than tf-idf (unseen \cont{} 0.286 vs 0.061), plausibly because the keyword-coverage feature measures the essay \emph{relative to} its prompt.
+Even so, the final model is less prompt-bound than tf-idf with the same calibration: on unseen prompts its \cont{} QWK is 0.286 vs 0.141, a paired difference of $+0.145$ $[0.093, 0.200]$, plausibly because the keyword-coverage feature measures the essay \emph{relative to} its prompt.
 
 \paragraph{RQ6: the morphological analyser as a spelling checker.}
 Kiwi's own re-spacing of an essay disagrees with the student's spacing in proportion to the grammar errors: this one number gives calibrated validation QWK 0.354 on \expr{}, and the six spelling features together 0.413 (Ridge, Table~\ref{tab:probe}).
