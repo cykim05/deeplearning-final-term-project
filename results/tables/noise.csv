@@ -1,0 +1,13 @@
+trait,model,group,n,qwk,hits_a_rater,within_raters
+expression_2,final,agree,3648,0.6895,0.5101,0.5101
+expression_2,final,disagree,352,0.3505,0.6989,0.7528
+expression_2,tfidf_cal,agree,3648,0.6112,0.4762,0.4762
+expression_2,tfidf_cal,disagree,352,0.2863,0.6875,0.7472
+expression_2,rater1_vs_rater2,agree,3648,1.0,1.0,1.0
+expression_2,rater1_vs_rater2,disagree,352,0.282,1.0,1.0
+content_2,final,agree,1946,0.4854,0.4553,0.4553
+content_2,final,disagree,2054,0.3621,0.742,0.8116
+content_2,tfidf_cal,agree,1946,0.4134,0.3926,0.3926
+content_2,tfidf_cal,disagree,2054,0.3317,0.7089,0.7795
+content_2,rater1_vs_rater2,agree,1946,1.0,1.0,1.0
+content_2,rater1_vs_rater2,disagree,2054,0.2796,1.0,1.0
