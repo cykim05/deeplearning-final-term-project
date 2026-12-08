@@ -30,7 +30,9 @@ def git_state() -> dict:
             return subprocess.check_output(["git", *a], cwd=ROOT, stderr=subprocess.DEVNULL).decode().strip()
         except Exception:
             return None
-    return {"commit": run("rev-parse", "HEAD"), "dirty": bool(run("status", "--porcelain"))}
+    # dirty: 학습 결과에 영향을 주는 경로(코드·설정)에 커밋하지 않은 변경이 있는지. 보고서 초안 같은 파일은 보지 않는다.
+    code = ["aes", "w2v", "configs", "train.py", "predict.py", "pretrain_w2v.py"]
+    return {"commit": run("rev-parse", "HEAD"), "dirty": bool(run("status", "--porcelain", "--", *code))}
 
 
 def write_run_meta(out: Path, cfg: dict, **extra):
