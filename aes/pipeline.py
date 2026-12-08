@@ -18,7 +18,9 @@ CACHE = ROOT / "data" / "cache"   # data_dir이 tests/fixtures여도 캐시는 d
 def tokens_for(cfg, split: str, df) -> list[list[str]]:
     """토큰화 결과를 data/cache/<unit>_<split>.json에 저장해 두고 다시 쓴다 (Kiwi가 느리므로)."""
     unit = cfg["data"]["unit"]
-    path = CACHE / f"{unit}_{split}.json"
+    src = cfg["data"].get("dir", "data")
+    tag = "" if src == "data" else "_" + "".join(c if c.isalnum() else "-" for c in src)
+    path = CACHE / f"{unit}{tag}_{split}.json"             # 다른 데이터(tests/fixtures)가 실제 캐시를 덮어쓰지 않게
     if path.exists():
         toks = json.loads(path.read_text(encoding="utf-8"))
         if len(toks) == len(df):
