@@ -17,6 +17,9 @@ S2 & 6 & BiLSTM, morph (content) & 0.401{\scriptsize$\pm$0.017} & 0.341{\scripts
 \midrule
 S3 & 6 & eojeol BiLSTM, mean pooling (base for S3--S5) & 0.560{\scriptsize$\pm$0.006} & 0.369{\scriptsize$\pm$0.006} \\
 S3 & 8 & \quad attention pooling & 0.555{\scriptsize$\pm$0.008} & 0.366{\scriptsize$\pm$0.008} \\
+S3 & 6 & \quad mean pooling, stronger regularisation$^\ddagger$ & 0.567{\scriptsize$\pm$0.008} & 0.372{\scriptsize$\pm$0.004} \\
+S3 & 8 & \quad attention pooling, stronger regularisation$^\ddagger$ & 0.564{\scriptsize$\pm$0.006} & 0.374{\scriptsize$\pm$0.005} \\
+S3 & 8 & char BiLSTM, attention pooling (cf.\ S2 char) & 0.606{\scriptsize$\pm$0.005} & 0.308{\scriptsize$\pm$0.004} \\
 \midrule
 S4 & -- & \quad + spelling features (Kiwi) & 0.624{\scriptsize$\pm$0.007} & 0.371{\scriptsize$\pm$0.007} \\
 S4 & -- & \quad + specificity features & 0.563{\scriptsize$\pm$0.013} & 0.371{\scriptsize$\pm$0.016} \\

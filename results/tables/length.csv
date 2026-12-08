@@ -1,0 +1,3 @@
+trait,length_only_cal_qwk,r_gold_length,r_pred_length,partial_r_pred_length_given_gold,partial_r_pred_gold_given_length
+expression_2,0.14,-0.118,-0.149,-0.093,0.721
+content_2,0.155,0.171,0.34,0.298,0.5

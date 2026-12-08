@@ -1,0 +1,45 @@
+name: s3_reg__encoder-bilstm__s2
+data:
+  dir: data
+  unit: eojeol
+  min_count: 2
+  max_vocab: 50000
+  num_workers: 8
+  holdout_prompts: null
+model:
+  traits:
+  - expression_2
+  - content_2
+  encoder: bilstm
+  head: mean
+  emb_dim: 128
+  hidden: 128
+  mlp: 128
+  dropout: 0.5
+  emb_init: null
+  emb_freeze: false
+  trait_weights: null
+  prompt_attn: false
+features:
+  groups: []
+train:
+  seed: 2
+  epochs: 20
+  batch_size: 64
+  lr: 0.001
+  warmup_epochs: 0.5
+  weight_decay: 0.0001
+  clip: 5.0
+  max_len: 1024
+  patience: 4
+  token_dropout: 0.3
+  select: mse
+  threads: 8
+_cli:
+  config: configs/eojeol.yaml
+  set:
+  - model.encoder=bilstm
+  - model.dropout=0.5
+  - train.token_dropout=0.3
+  - train.lr=1.0e-3
+  - train.seed=2

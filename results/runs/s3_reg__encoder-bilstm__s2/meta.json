@@ -1,0 +1,33 @@
+{
+ "name": "s3_reg__encoder-bilstm__s2",
+ "started": "2026-12-08 13:59:51",
+ "git": {
+  "commit": "d30b48c901e33086a49979dbdf04cb1096d371c3",
+  "dirty": false
+ },
+ "backend": "cupy",
+ "python": "3.11.18",
+ "numpy": "2.4.6",
+ "host": "hai-neurips",
+ "platform": "Linux-5.15.0-181-generic-x86_64-with-glibc2.35",
+ "slurm_job": "108_0",
+ "argv": [
+  "train.py",
+  "--config",
+  "configs/eojeol.yaml",
+  "--name",
+  "s3_reg__encoder-bilstm__s2",
+  "--set",
+  "model.encoder=bilstm",
+  "model.dropout=0.5",
+  "train.token_dropout=0.3",
+  "train.lr=1.0e-3",
+  "train.seed=2"
+ ],
+ "vocab_size": 50002,
+ "n_params": 6696578,
+ "emb_init_coverage": 0.0,
+ "n_train": 25570,
+ "n_val": 2841,
+ "cupy": "14.2.0"
+}
