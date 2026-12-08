@@ -1,0 +1,12 @@
+direction,type,n,mean_length
+over,unclear,8,298
+over,off_prompt,6,396
+over,generic,4,266
+over,wrong_facts,3,309
+over,raters_split,3,307
+over,incomplete,1,199
+under,short_concrete,14,177
+under,off_prompt,4,503
+under,unclear,3,305
+under,task_format,2,238
+under,poor_grammar,2,308

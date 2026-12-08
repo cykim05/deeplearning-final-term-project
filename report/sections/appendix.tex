@@ -24,6 +24,13 @@
 \end{table}
 
 \begin{table}[h]
+  \caption{The 50 validation essays with the largest \cont{} errors of the final model (25 too high, 25 too low), read and assigned one type each by the author. Length in characters (all validation essays: median 285). Excerpts are at most 30 characters.}
+  \label{tab:cases}
+  \centering\small
+  \resizebox{\linewidth}{!}{\input{tables/error_cases}}
+\end{table}
+
+\begin{table}[h]
   \caption{Strongest character n-grams of the official tf-idf + Ridge model (refitted on the training set with the same settings; largest positive and negative coefficients, overlapping n-grams removed).}
   \label{tab:terms}
   \centering\small
