@@ -76,3 +76,14 @@ def test_prompt_attention_gradients(head):
     else:
         t = rng.uniform(1, 5, (B, K))
     numerical_check(m, lambda: m.forward(ids, mask, t, None, pids, pmask))
+
+
+def test_state_is_a_snapshot():
+    """조기 종료가 저장한 최고 에폭 가중치가 이후 학습으로 바뀌지 않아야 한다 (numpy 백엔드에서 뷰를 돌려주면 깨진다)."""
+    m = AESModel(10, 2, encoder="bilstm", emb_dim=4, hidden=3, mlp=5, dtype="float64")
+    st = m.state()
+    before = {k: v.copy() for k, v in st.items()}
+    for p in m.params:
+        p += 1.0
+    for k in st:
+        np.testing.assert_array_equal(st[k], before[k])

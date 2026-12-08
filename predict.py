@@ -11,10 +11,6 @@ import numpy
 import pandas as pd
 
 from aes import pipeline as P
-from aes.config import read_yaml
-from aes.models import AESModel
-from aes.trainer import predict
-from aes.vocab import Vocab
 
 
 def main():
@@ -22,20 +18,12 @@ def main():
     ap.add_argument("--run", required=True, type=Path)
     ap.add_argument("--split", default="test", choices=["val", "test"])
     args = ap.parse_args()
-    cfg = read_yaml(args.run / "config.yaml")
-    traits, m = P.traits_of(cfg), cfg["model"]
+    run = P.load_run(args.run)
+    cfg = run[0]
     df = P.load(cfg, args.split)
-    vocab = Vocab.load(args.run / "vocab.json")
-    seqs = [vocab.encode(d) for d in P.tokens_for(cfg, args.split, df)]
-    feat, n_feats = P.feature_fn(cfg, P.load(cfg, "train"))
-    model = AESModel(len(vocab), len(traits), encoder=m["encoder"], head=m["head"],
-                     emb_dim=m.get("emb_dim", 128), hidden=m.get("hidden", 128), mlp=m.get("mlp", 128),
-                     dropout=0.0, n_feats=n_feats, prompt_attn=m.get("prompt_attn", False))
-    model.load_state(numpy.load(args.run / "model.npz"))
-    pred = predict(model, seqs, feat(df) if feat else None, max_len=cfg["train"].get("max_len"),
-                   pseqs=P.prompt_seqs(cfg, df, vocab))
+    pred = P.predict_df(run, df, P.tokens_for(cfg, args.split, df))
     out = args.run / f"pred_{args.split}.csv"
-    pd.DataFrame({"id": df.id, **{t: numpy.clip(pred[:, j], 1, 5) for j, t in enumerate(traits)}}).to_csv(out, index=False)
+    pd.DataFrame({"id": df.id, **{t: numpy.clip(pred[:, j], 1, 5) for j, t in enumerate(P.traits_of(cfg))}}).to_csv(out, index=False)
     print(f"-> {out}")
 
 

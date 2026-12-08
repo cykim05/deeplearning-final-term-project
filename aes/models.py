@@ -133,7 +133,7 @@ class AESModel:
     # --- 저장 ---
     def state(self):
         from .np import to_cpu
-        return {f"p{i}": to_cpu(p) for i, p in enumerate(self.params)}
+        return {f"p{i}": to_cpu(p).copy() for i, p in enumerate(self.params)}   # numpy 백엔드에서도 복사본
 
     def load_state(self, st):
         for i, p in enumerate(self.params):

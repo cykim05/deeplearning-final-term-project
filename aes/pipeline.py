@@ -77,3 +77,29 @@ def feature_fn(cfg, train_df):
         return None, 0
     std = F.Standardizer().fit(F.compute(train_df, groups))
     return (lambda df: std(F.compute(df, groups))), len(F.compute(train_df.head(1), groups)[0])
+
+
+def load_run(run_dir):
+    """학습한 실행 하나를 불러온다 → (cfg, model, vocab, feat). predict.py와 분석 스크립트가 같이 쓴다."""
+    from .config import read_yaml
+    from .models import AESModel
+    run_dir = Path(run_dir)
+    cfg = read_yaml(run_dir / "config.yaml")
+    m = cfg["model"]
+    vocab = Vocab.load(run_dir / "vocab.json")
+    feat, n_feats = feature_fn(cfg, load(cfg, "train"))
+    model = AESModel(len(vocab), len(traits_of(cfg)), encoder=m["encoder"], head=m["head"],
+                     emb_dim=m.get("emb_dim", 128), hidden=m.get("hidden", 128), mlp=m.get("mlp", 128),
+                     dropout=0.0, n_feats=n_feats, prompt_attn=m.get("prompt_attn", False))
+    model.load_state(numpy.load(run_dir / "model.npz"))
+    return cfg, model, vocab, feat
+
+
+def predict_df(run, df, tokens=None):
+    """불러온 실행(load_run 결과)으로 임의의 글 DataFrame을 채점한다 (캐시 없이 토큰화). (N, n_traits)."""
+    from .trainer import predict
+    cfg, model, vocab, feat = run
+    if tokens is None:
+        tokens = Tokenizer(cfg["data"]["unit"], cfg["data"].get("num_workers", 4)).batch(df.text.tolist())
+    return predict(model, [vocab.encode(t) for t in tokens], feat(df) if feat else None,
+                   max_len=cfg["train"].get("max_len"), pseqs=prompt_seqs(cfg, df, vocab))
