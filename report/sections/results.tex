@@ -20,7 +20,7 @@ The final model (char and eojeol BiLSTMs with Kiwi features, five seeds each, ca
 This closes 40\% and 51\% of the gap between that baseline and human agreement (0.945, 0.575); measured from tf-idf with the same calibration, it closes 22\% and 24\%.
 Without calibration, with the official rounding, the same ensemble still scores 0.604 and 0.310.
 Calibration explains part of the gain over the official baseline but not all of it: against tf-idf \emph{with the same calibration} the final model is ahead by $+0.078$ on \expr{} and $+0.049$ on \cont{}, and the paired-bootstrap intervals exclude zero on all, seen and unseen essays (Figure~\ref{fig:forest} and Table~\ref{tab:paired} in the appendix).
-Calibration spreads the predictions toward the extreme scores (Figure~\ref{fig:calibration}); this raises MSE, so we report MSE without and with it.
+Calibration spreads the predictions toward the extreme scores (Figure~\ref{fig:calibration}), which raises MSE.
 
 
 \paragraph{Following the textbook (Figure~\ref{fig:stages} and Table~\ref{tab:ablation} in the appendix).}
@@ -28,9 +28,7 @@ The chapter-4 bag of morphemes is the weakest network (0.474 / 0.378 with word2v
 Initialising it from the Part~1 word2vec helps a little (+0.017 / +0.016) and reduces the seed variance; freezing the vectors hurts both traits.
 The chapter-6 BiLSTM is the first model to beat the baseline on \expr{}, but only with a fine-grained input unit (next paragraph).
 Chapter-8 attention pooling, the soft-label head and single-task training all change validation QWK by less than one seed standard deviation.
-These eojeol models stop at epoch 2 because they overfit: training loss keeps falling while validation MSE rises after the second epoch (Figure~\ref{fig:curves}), whereas character models improve for about eleven epochs.
-To check that the null results are not an artefact of stopping that early, we repeated mean vs attention pooling with stronger regularisation (dropout 0.5, word dropout 0.3, half the learning rate): the best epoch moves to about 8, and the two poolings remain tied (0.567 / 0.372 vs 0.564 / 0.374).
-On characters, where training runs for 14 epochs, attention is no better than mean pooling either (0.606 / 0.309 vs 0.626 / 0.320).
+These eojeol models overfit after epoch 2 (Figure~\ref{fig:curves}), but the null results are not an artefact of stopping early: with stronger regularisation the best epoch moves to about 8 and mean and attention pooling remain tied (0.567 / 0.372 vs 0.564 / 0.374), and on characters (14 epochs) attention is no better either (0.606 / 0.309 vs 0.626 / 0.320).
 The largest single gain comes from the Kiwi spelling features ($+0.064$ \expr{}), and combining all features gives the best eojeol model (0.628 / 0.401).
 
 \begin{figure}[t]
@@ -44,10 +42,11 @@ The largest single gain comes from the Kiwi spelling features ($+0.064$ \expr{})
 \paragraph{Grammar lives in characters, specificity in words (Figure~\ref{fig:units}).}
 On \expr{}, the character and jamo BiLSTMs (0.626, 0.623) beat the eojeol model (0.563) and the morpheme models (0.448, 0.401) by a wide margin.
 On \cont{} the order flips: morpheme and eojeol models (0.349, 0.346) beat character and jamo (0.320, 0.308).
-The \cont{} differences are small, so we test the crossover directly: with each unit's seeds averaged and essays resampled 1{,}000 times, the char-minus-morph difference is $+0.175$ $[0.145, 0.205]$ on \expr{}, $-0.027$ $[-0.050, -0.002]$ on \cont{}, and the interaction $+0.202$ $[0.163, 0.242]$. Against the word-level units together (mean of eojeol and morpheme) the interaction is $+0.149$ $[0.114, 0.183]$, with \cont{} favouring words by $0.026$ $[0.003, 0.049]$ (\texttt{results/tables/interaction.csv}; the other unit pairs agree).
+The \cont{} differences are small, so we test the crossover directly: with each unit's seeds averaged and essays resampled 1{,}000 times, the char-minus-morph difference is $+0.175$ $[0.145, 0.205]$ on \expr{}, $-0.027$ $[-0.050, -0.002]$ on \cont{}, and the interaction $+0.202$ $[0.163, 0.242]$. Against the word-level units together (mean of eojeol and morpheme) the interaction is $+0.149$ $[0.114, 0.183]$, with \cont{} favouring words by $0.026$ $[0.003, 0.049]$ (the other unit pairs agree).
 The grammar side of the claim is therefore strong and the specificity side is real but small.
-Eojeol and morpheme units are equally good for \cont{} (0.346 vs 0.349), so we read the result as ``specificity in words rather than in morphemes specifically.
+Eojeol and morpheme units are equally good for \cont{} (0.346 vs 0.349), so we read the result as ``specificity in words'' rather than in morphemes specifically.
 The final ensemble follows from this: the selection on validation kept the char model (the best \expr{} unit) and the eojeol model (the best word-level \cont{} unit once features are added: 0.397 vs 0.392 for morphemes, S7) for both traits.
+Building the crossover into one two-stream model does not beat this pair (Table~\ref{tab:ablation}, S8): with a shared head it stops at epoch 2, when the eojeol stream overfits, and reaches 0.625 / 0.406; routing \expr{} to the character stream gives 0.667 / 0.370 (one seed). The two units need different training lengths, which separately trained members provide for free.
 
 \begin{figure}[t]
   \centering
@@ -71,18 +70,17 @@ This is the one place where multi-task training made a measurable difference (RQ
   \centering
   \includegraphics[width=\linewidth]{figures/gaming}
   \caption{Can the specificity score be raised by changes that a human rater would not reward? 500 validation essays with specificity 2.5--3.5; no model is retrained.
-  Left: repeating the essay's own sentences. The final model moves erratically because one repetition feature was almost always zero in training (see text); with the standardised features clipped to $\pm5$ (dashed) repetition raises the score.
+  Left: repeating the essay's own sentences. The final model moves erratically because the duplicated-sentence feature was almost always zero in training (see text); with the standardised features clipped to $\pm5$ (dashed) repetition raises the score.
   Right: each change at its strongest level (95\% bootstrap intervals). Grey: the same networks with the hand-crafted features kept at the original essay's values, which isolates what the networks themselves read.}
   \label{fig:gaming}
 \end{figure}
 
 
 \paragraph{Can the scorer be gamed? (Figure~\ref{fig:gaming}; grammar in Table~\ref{tab:gaming}).}
-Error injection asked whether the grammar score falls when it should; we now ask whether the specificity score rises when it should not.
-We change 500 validation essays without adding any specific explanation and re-score them (no retraining).
+Error injection asked whether the grammar score falls when it should; we now ask whether the specificity score rises when it should not, by changing 500 validation essays without adding any specific explanation and re-scoring them (no retraining).
 One appended line listing the prompt's keywords raises the final model's specificity prediction by $+0.80$ $[0.76, 0.84]$ and the rounded score of 71\% of essays (tf-idf $+0.19$); with the hand-crafted features held at the original essay's values the effect vanishes ($+0.005$), so it comes from the keyword feature, not the networks.
 Three specific sentences from an essay on \emph{another} prompt raise both models ($+0.52$ final, $+0.84$ tf-idf), and $+0.23$ remains with the features held fixed: networks and tf-idf alike reward specific-sounding vocabulary regardless of topic.
 Replacing the essay by a good essay on another prompt fools tf-idf ($+0.82$) and the networks alone ($+0.54$) but barely the final model ($+0.12$): the stuffable keyword feature is also what notices the essay is off-prompt.
 Filler sentences lower every score; shuffling sentences changes nothing, so no model reads the order of the argument.
-Repetition exposed a fragility: the duplicated-sentence fraction is non-zero in only 14 of 25{,}570 training essays, so a repetitive essay is hundreds of standard deviations out of range and the final model moves erratically ($-0.64$ specificity, $+1.14$ grammar at twice the length); with features clipped to $\pm5$, repetition instead \emph{raises} specificity by $+0.29$, against a rubric that gives repetition a 2.
-The control behaves: fixing the spacing with Kiwi raises predicted grammar by $+0.35$.
+Repetition exposed a fragility: the duplicated-sentence fraction is non-zero in only 14 of 25{,}570 training essays, so a repetitive essay lies hundreds of standard deviations out of range and the final model moves erratically ($-0.64$ specificity, $+1.14$ grammar at twice the length); with features clipped to $\pm5$, repetition \emph{raises} specificity ($+0.29$), against a rubric that gives repetition a 2.
+The control behaves: fixing the spacing with Kiwi raises predicted grammar ($+0.35$).

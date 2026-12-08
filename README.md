@@ -28,6 +28,8 @@ cupy로 돌린다 (cupy는 배열 라이브러리로만 쓰고 자동 미분은 
   특징이 어법 QWK를 +0.064 올린다 (단계별 비교에서 가장 큰 이득).
 - **효과가 없었던 것도 그대로 보고한다:** 어텐션 풀링, 채점자 분포(soft label) 학습, 단일 과제 학습, 지시문 조건 어텐션은 seed 간 편차 이내였다.
   어절 모델은 2에폭 뒤 과적합하는데, 정규화를 강하게 해 8에폭 안팎까지 학습시켜도, 11에폭 넘게 학습하는 글자 모델에서도 어텐션의 이득은 없었다.
+  글자와 어절을 한 모델에서 함께 읽는 이중 스트림 모델도 두 모델 앙상블을 대신하지 못했다: 어절 스트림은 2에폭에, 글자 스트림은 11에폭 넘어서야
+  가장 좋아서, 헤드를 공유하면 구체성(0.406)만, 특성별로 나누면 어법(0.667)만 단일 단위 최고 모델 수준에 이른다.
 
 ## 주 결과 (test, 공식 `evaluate.py`)
 
@@ -100,7 +102,7 @@ cupy로 돌린다 (cupy는 배열 라이브러리로만 쓰고 자동 미분은 
 
 | 교재 2권 | 구현 | 교재와 바꾼 점 | 효과 (val, 어법 / 구체성) |
 |---|---|---|---|
-| 1장 신경망 복습 | `aes/layers.py`, `tests/test_gradients.py` | 모든 계층과 전체 모델을 수치 미분(float64)으로 확인 | `pytest -q tests` 18개 통과 |
+| 1장 신경망 복습 | `aes/layers.py`, `tests/test_gradients.py` | 모든 계층과 전체 모델을 수치 미분(float64)으로 확인 | `pytest -q tests` 28개 통과 |
 | 3장 word2vec (CBOW) | `w2v/` (Part 1 그대로), `pretrain_w2v.py` | AES train 글(Kiwi 형태소)로 CBOW를 다시 학습해 임베딩 초기화에 사용 | S1: 미세조정 +0.017 / +0.016, 고정하면 오히려 나쁨 |
 | 4장 Embedding 계층 | `Embedding`, `bow` 인코더 | 길이가 다른 글의 마스크 평균, 글자 n-gram에도 적용(fastText식) | S1, S7 (`cngram`) |
 | 5–6장 RNN, LSTM | `aes/time_layers.py` | 양방향(글마다 유효 구간만 뒤집기), 마스크, 두 방향을 한 루프로, 망각 게이트 편향 1, 기울기 클리핑, 단어 드롭아웃 | S2: 글자 BiLSTM 0.626 vs 임베딩 가방 0.474 (어법) |
@@ -112,7 +114,7 @@ cupy로 돌린다 (cupy는 배열 라이브러리로만 쓰고 자동 미분은 
 ```bash
 conda create -n aes python=3.11 && conda activate aes
 pip install -r requirements.txt cupy-cuda12x      # GPU가 없으면 cupy는 빼고 numpy로 돈다
-pytest -q tests                                   # 수치 미분 기울기 검사, 패딩 불변성, 과제 규칙 검사 (18개)
+pytest -q tests                                   # 수치 미분 기울기 검사, 패딩 불변성, 과제 규칙 검사, 글 변형 (28개)
 
 python prepare.py --data <AI Hub 71818 폴더>      # → data/{train,val,test}.jsonl (공식 분할, seed 42)
 python baseline.py                                # 공식 기준선 (과제 표와 같은 숫자)
@@ -143,6 +145,8 @@ python analysis/ablation_table.py              # 단계별 표
 python analysis/select_ensemble.py             # 최종 구성 선택 (val만)
 python final_eval.py --reason "..."            # test 1회 평가 → results/test/, results/test_access.md
 python report.py final                         # 주 결과 표 (보고서 + 이 README)
+AES_BACKEND=cupy python analysis/gaming.py     # 채점기 속이기 개입 실험 (val 500편, 재학습 없음, GPU 약 15분)
+python report.py figures                       # 나머지 그림·표 전부 (analysis/ 스크립트를 차례로)
 cd report && make tectonic                     # 보고서 PDF
 ```
 
@@ -156,7 +160,7 @@ aes/
 ├── np.py           # numpy/cupy 백엔드 (교재 common/np.py와 같은 방식)
 ├── layers.py       # Affine, ReLU, Dropout, Embedding, 마스크 풀링, AttentionPool, PromptAttentionPool, 손실
 ├── time_layers.py  # TimeLSTM, 마스크를 고려한 양방향 TimeBiLSTM
-├── models.py       # 인코더(bow / bilstm / bilstm_attn) + 특성별 헤드(mean / soft)
+├── models.py       # 인코더(bow / bilstm / bilstm_attn) + 특성별 헤드(mean / soft), 글자+어절 이중 스트림 모델
 ├── optimizer.py    # AdamW, 기울기 클리핑
 ├── trainer.py      # 길이 버킷 배치, 단어 드롭아웃, val 기준 조기 종료
 ├── tokenize.py     # char / jamo / eojeol / morph_all / morph_content / cngram 단위
@@ -176,7 +180,7 @@ results/            # 실행별 설정·로그·지표·예측, 표, 그림, tes
 
 ## 한계
 
-- numpy LSTM은 시간 축 python 루프라 느리다. S3–S6은 빠른 어절 단위로만 비교했다.
+- numpy LSTM은 시간 축 python 루프라 느리다. S3–S6은 빠른 어절 단위로만 비교했고, 특성별로 나눈 이중 스트림 모델은 seed 1개만 학습했다.
 - 점수 경계는 학습과 지시문이 같은 val에서 맞췄다. 처음 보는 지시문에서는 경계가 덜 맞을 수 있다.
 - 처음 보는 지시문의 구체성(0.286)은 여전히 seen(0.429)보다 크게 낮다.
 - 구체성 점수는 핵심어 나열이나 문장 반복으로 부풀릴 수 있고, 학습 때 거의 상수였던 특징 하나가 반복된 글에서 모델을 불안정하게 만든다. 점수는 사람의 읽기를 돕는 데 쓰고 대신하지 않는다.

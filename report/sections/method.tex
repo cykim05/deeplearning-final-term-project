@@ -53,7 +53,7 @@ Table~\ref{tab:textbook} maps each chapter of the textbook \citep{saito2018dlfs2
     \toprule
     Chapter & Our code & Change from the textbook & Effect \\
     \midrule
-    1 Neural-net review & \texttt{aes/layers.py}, \texttt{tests/} & Affine/ReLU/Dropout/MSE as in the book; every layer and the full model checked against numerical gradients (float64) & 18 tests pass \\
+    1 Neural-net review & \texttt{aes/layers.py}, \texttt{tests/} & Affine/ReLU/Dropout/MSE as in the book; every layer and the full model checked against numerical gradients (float64) & 28 tests pass \\
     3 word2vec (CBOW) & \texttt{w2v/} (Part~1, unchanged), \texttt{pretrain\_w2v.py} & CBOW re-trained on the training essays (Kiwi morphemes) and used to initialise the embedding & S1: +0.017 / +0.016 when fine-tuned; frozen is worse \\
     4 Embedding layer & \texttt{Embedding}, \texttt{bow} encoder & Masked mean over a variable-length essay; also over character n-grams (fastText-style) & S1, S7 (\texttt{cngram}) \\
     5--6 RNN, LSTM & \texttt{aes/time\_layers.py} & Bidirectional with per-essay reversal of the valid span, masks, both directions in one batched loop, forget-gate bias 1, gradient clipping, word dropout & S2: char 0.626 vs bag 0.474 (\expr{}) \\
@@ -63,9 +63,7 @@ Table~\ref{tab:textbook} maps each chapter of the textbook \citep{saito2018dlfs2
   \end{tabular}
 \end{table}
 
-Every network is written from scratch in NumPy with hand-derived backward passes, following \citet{saito2018dlfs2}.
-On GPU the same code runs on CuPy, exactly as the textbook's \texttt{GPU=True} switch does; CuPy is used only as an array library (no automatic differentiation).
-Each new layer is verified against central-difference numerical gradients in float64 (\texttt{tests/test\_gradients.py}).
+Every layer has a hand-derived backward pass checked against numerical gradients in float64; on GPU the same code runs on CuPy, as with the textbook's \texttt{GPU=True} switch, used only as an array library (no automatic differentiation).
 \begin{itemize}
   \item \textbf{Bag of embeddings} (ch.~4). Embedding lookup, masked mean over tokens, then a two-layer MLP.
         With \texttt{morph\_all} tokens the embeddings can be initialised from the CBOW word2vec of Part~1~\citep{mikolov2013distributed}, retrained on the training essays only.
@@ -74,6 +72,7 @@ Each new layer is verified against central-difference numerical gradients in flo
         the backward direction re-reads each essay's valid span in reverse, so it starts at the last real token rather than at padding, and the output is mean-pooled over the mask.
         Both directions run in one time loop with batched matrix products, which halves the number of Python iterations.
   \item \textbf{Attention pooling} (ch.~8). The textbook \texttt{AttentionWeight}+\texttt{WeightSum} with a learned query vector $q$ in place of the decoder state: $a=\mathrm{softmax}(H q)$, $c=\sum_t a_t h_t$~\citep{bahdanau2015attention}.
+  \item \textbf{Two-stream model} (new). A character BiLSTM and an eojeol BiLSTM read the same essay; their pooled vectors are concatenated with the features and fed to one shared head, or routed so that \expr{} reads only the character stream and \cont{} only the eojeol stream. This turns the unit-by-trait crossover (Section~\ref{sec:results}) into a single model.
   \item \textbf{Prompt-conditioned attention} (new). The query is shifted by the prompt: $u = q + W_p\,\bar{e}(\text{prompt}+\text{keywords})$, where $\bar e$ is the mean embedding of the prompt tokens (sharing the essay embedding matrix).
         The same prompt yields the same query, so the model must learn \emph{from the prompt text} what to attend to, which is the only route by which it can adapt to an unseen prompt.
 \end{itemize}
@@ -85,6 +84,7 @@ Hand-crafted essay-level features (Section~\ref{sec:features}) can be concatenat
 \label{sec:features}
 We turn Kiwi into a spelling checker: \texttt{space\_missing} is the fraction of character boundaries where Kiwi's re-spacing inserts a space the student omitted, \texttt{space\_extra} the converse, and \texttt{typo\_rate} the fraction of morphemes that Kiwi's typo model had to correct.
 For specificity we count numerals, proper nouns and foreign words, example markers (\emph{e.g.}, 예를 들어), content-morpheme diversity, sentence-length spread and the coverage of the prompt keywords.
+Two simple groups complete the set: the six features of the official surface baseline (length, sentence count and length, type-token ratio, duplicated sentences, digits) and two repetition measures (repeated eojeol trigrams, largest overlap between two sentences).
 All features are standardised with training statistics only.
 
 \subsection{Training}

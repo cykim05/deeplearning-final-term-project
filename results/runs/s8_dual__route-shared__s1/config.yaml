@@ -1,0 +1,51 @@
+name: s8_dual__route-shared__s1
+data:
+  dir: data
+  unit: char
+  min_count: 2
+  max_vocab: 50000
+  num_workers: 8
+  holdout_prompts: null
+  unit_b: eojeol
+model:
+  traits:
+  - expression_2
+  - content_2
+  encoder: bilstm
+  head: mean
+  emb_dim: 128
+  hidden: 128
+  mlp: 128
+  dropout: 0.2
+  emb_init: null
+  emb_freeze: false
+  trait_weights: null
+  prompt_attn: false
+  route: shared
+features:
+  groups:
+  - surface
+  - repetition
+  - keyword
+  - spelling
+  - specific
+train:
+  seed: 1
+  epochs: 30
+  batch_size: 64
+  lr: 0.002
+  warmup_epochs: 0.5
+  weight_decay: 0.0001
+  clip: 5.0
+  max_len: 1536
+  patience: 6
+  token_dropout: 0.05
+  select: mse
+  threads: 8
+  max_len_b: 512
+  token_dropout_b: 0.3
+_cli:
+  config: configs/final_dual.yaml
+  set:
+  - model.route=shared
+  - train.seed=1

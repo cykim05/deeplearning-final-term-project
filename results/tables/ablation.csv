@@ -26,3 +26,5 @@ S7,6,char BiLSTM + all features (30 ep.),s7_char,5,0.6615,0.0076,0.3804,0.0078
 S7,6,eojeol BiLSTM + all features,s7_eojeol,5,0.6269,0.0026,0.397,0.0089
 S7,"4,6",morph BiLSTM + word2vec + all features,s7_morph,5,0.5983,0.0096,0.3924,0.0083
 S7,4,char n-gram bag + all features,s7_cngram,5,0.6005,0.0037,0.3731,0.01
+S8,6,"char + eojeol two-stream BiLSTM + all features, shared head",s8_dual__route-shared,5,0.6247,0.0041,0.4061,0.013
+S8,6,"\quad routed: char $\to$ \expr{}, eojeol $\to$ \cont{} (1 seed)",s8_dual__route-routed,1,0.6668,,0.3697,

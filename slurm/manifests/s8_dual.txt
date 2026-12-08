@@ -4,7 +4,3 @@ train.py --config configs/final_dual.yaml --name s8_dual__route-shared__s2 --set
 train.py --config configs/final_dual.yaml --name s8_dual__route-shared__s3 --set model.route=shared train.seed=3
 train.py --config configs/final_dual.yaml --name s8_dual__route-shared__s4 --set model.route=shared train.seed=4
 train.py --config configs/final_dual.yaml --name s8_dual__route-routed__s0 --set model.route=routed train.seed=0
-train.py --config configs/final_dual.yaml --name s8_dual__route-routed__s1 --set model.route=routed train.seed=1
-train.py --config configs/final_dual.yaml --name s8_dual__route-routed__s2 --set model.route=routed train.seed=2
-train.py --config configs/final_dual.yaml --name s8_dual__route-routed__s3 --set model.route=routed train.seed=3
-train.py --config configs/final_dual.yaml --name s8_dual__route-routed__s4 --set model.route=routed train.seed=4

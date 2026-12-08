@@ -2,9 +2,7 @@
 \label{sec:conclusion}
 
 We built a Korean essay scorer entirely from hand-written NumPy layers, growing it along the textbook from embeddings to LSTMs to attention.
-The result that organises everything else is a crossover between input unit and trait: grammar is read from characters, where word-spacing errors are visible, while specificity is read from word-level units (eojeol and morphemes).
-A morphological analyser is blind to spacing errors as a tokenizer but useful as a spelling checker.
-With these two observations, calibrated rounding and a small ensemble, the final model reaches test QWK 0.667 (\expr{}) and 0.417 (\cont{}), against 0.481 and 0.254 for the official baseline, and it beats an equally calibrated baseline by intervals that exclude zero.
-A probe that changes essays without retraining shows the limits of that score: specificity can be raised by listing the prompt's keywords or adding specific sentences from another topic, and sentence order is ignored.
-Attention, soft labels, multi-task sharing and prompt-conditioned attention did not help in our setting, and generalising specificity to unseen prompts remains the open problem.
-A natural next step is a single dual-stream model, characters for grammar and words for specificity, trained end to end.
+The result that organises everything else is a crossover between input unit and trait: grammar is read from characters, where word-spacing errors are visible, and specificity from word-level units; a morphological analyser hides spacing errors as a tokenizer but is a good spelling checker.
+Built on these observations and calibrated rounding, the final ensemble reaches test QWK 0.667 and 0.417, ahead of the official (0.481, 0.254) and the equally calibrated tf-idf baseline.
+An intervention probe marks the limits of that score: specificity rises when the prompt's keywords are listed or specific sentences from another topic are added, and sentence order is ignored.
+Generalising specificity to unseen prompts remains the open problem; a two-stream network with per-stream early stopping is the natural next step toward building the crossover into a single model.

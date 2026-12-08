@@ -1,22 +1,9 @@
 \section{Additional results}
 \label{sec:appendix}
 
-\begin{figure}[h]
-  \centering
-  \includegraphics[width=\linewidth]{figures/stages}
-  \caption{Growing the model along the textbook: calibrated validation QWK per step (dots: seeds; bars: mean; dashed: tf-idf with the same calibration).
-  S1 is chapter 4 (embeddings, Part~1 word2vec), S2 chapter 6 (BiLSTM), S3 chapter 8 (attention). Grammar improves with the input unit (S2) and the Kiwi features (S4); specificity only passes the baseline with features and the ensemble.}
-  \label{fig:stages}
-\end{figure}
+\subsection{Test results in detail}
 
-\begin{table}[h]
-  \caption{Mean change of the calibrated prediction under each change (500 validation essays). ``Human'': the direction a rater should move. Bold: moved against that direction by more than 0.05 with a 95\% interval excluding zero. ``Clipped'': the final model with standardised features clipped to $\pm5$.}
-  \label{tab:gaming}
-  \centering\small
-  \resizebox{\linewidth}{!}{\input{tables/gaming}}
-\end{table}
-
-\begin{figure}[h]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/forest}
   \caption{Paired bootstrap on test: QWK of the final model minus each model of Table~\ref{tab:main}, on the same 1{,}000 resamples (95\% intervals; circle all, square seen, triangle unseen essays).
@@ -24,7 +11,14 @@
   \label{fig:forest}
 \end{figure}
 
-\begin{figure}[h]
+\begin{table}[H]
+  \caption{Paired bootstrap on test (numbers behind Figure~\ref{fig:forest}): QWK of the final model minus a comparison model on the same 1{,}000 resamples, with 95\% intervals.}
+  \label{tab:paired}
+  \centering\small
+  \resizebox{\linewidth}{!}{\input{tables/paired}}
+\end{table}
+
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/prompt_qwk}
   \caption{Test QWK within each prompt for the final model (bars, sorted; coloured: the six unseen prompts) and for tf-idf with calibration (black ticks).
@@ -32,50 +26,38 @@
   \label{fig:prompts}
 \end{figure}
 
-\begin{table}[h]
-  \caption{Ablation on validation: calibrated split-half QWK, mean $\pm$ s.d. over seeds (three; five for S7). Each step changes one thing relative to the row it is indented under. ``Ch.'' is the textbook chapter.}
-  \label{tab:ablation}
-  \centering\small
-  \resizebox{\linewidth}{!}{\input{tables/ablation}}
-\end{table}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/confusion}
+  \caption{Test confusion matrices, rows normalised, against rater~1. Right column: rater~2 against rater~1. Grammar raters almost always agree; specificity raters disagree mostly by one point, and the model's errors are of the same kind but under-predict 5.}
+  \label{fig:confusion}
+\end{figure}
 
-\begin{table}[h]
+\begin{table}[H]
   \caption{Test essays split by whether the two raters gave the same integer score. ``Within raters' range'': share of rounded predictions between the two raters' scores (inclusive).}
   \label{tab:noise}
   \centering\small
   \input{tables/noise}
 \end{table}
 
-\begin{table}[h]
-  \caption{Hand-crafted features on validation. Spearman correlation of each feature with the rater mean, and calibrated split-half QWK of a Ridge regression on one feature or one group (trained on the training set).
-  Kiwi's re-spacing disagreement (\texttt{space\_missing}) is the strongest single grammar feature; keyword coverage is the strongest specificity feature.}
-  \label{tab:probe}
+\subsection{Ablation and training}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/stages}
+  \caption{Growing the model along the textbook: calibrated validation QWK per step (dots: seeds; bars: mean; dashed: tf-idf with the same calibration).
+  S1 is chapter 4 (embeddings, Part~1 word2vec), S2 chapter 6 (BiLSTM), S3 chapter 8 (attention). Grammar improves with the input unit (S2) and the Kiwi features (S4); specificity only passes the baseline with features and the ensemble.}
+  \label{fig:stages}
+\end{figure}
+
+\begin{table}[H]
+  \caption{Ablation on validation: calibrated split-half QWK, mean $\pm$ s.d. over seeds (three; five for S7 and the shared-head S8; one for the routed S8). Each step changes one thing relative to the row it is indented under. ``Ch.'' is the textbook chapter.}
+  \label{tab:ablation}
   \centering\small
-  \input{tables/feature_probe}
+  \resizebox{\linewidth}{!}{\input{tables/ablation}}
 \end{table}
 
-\begin{table}[h]
-  \caption{The 50 validation essays with the largest \cont{} errors of the final model (25 too high, 25 too low), read and assigned one type each by the author. Length in characters (all validation essays: median 285). Excerpts are at most 30 characters.}
-  \label{tab:cases}
-  \centering\small
-  \resizebox{\linewidth}{!}{\input{tables/error_cases}}
-\end{table}
-
-\begin{table}[h]
-  \caption{Strongest character n-grams of the official tf-idf + Ridge model (refitted on the training set with the same settings; largest positive and negative coefficients, overlapping n-grams removed).}
-  \label{tab:terms}
-  \centering\small
-  \input{tables/tfidf_terms}
-\end{table}
-
-\begin{table}[h]
-  \caption{Paired bootstrap on test (numbers behind Figure~\ref{fig:forest}): QWK of the final model minus a comparison model on the same 1{,}000 resamples, with 95\% intervals.}
-  \label{tab:paired}
-  \centering\small
-  \resizebox{\linewidth}{!}{\input{tables/paired}}
-\end{table}
-
-\begin{figure}[h]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/learning_curves}
   \caption{Learning curves (validation, mean over seeds, shaded: min--max). Eojeol models overfit after epoch 2: training loss keeps falling while validation MSE rises. Stronger regularisation delays this; character models improve for about eleven epochs.
@@ -83,27 +65,54 @@
   \label{fig:curves}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/calibration}
   \caption{Calibration of the final ensemble on validation. Regression predictions crowd around the mean (dashed), so the official x.5 boundaries rarely produce the extreme scores; the fitted monotone map (right) spreads them to match the raters' distribution (grey).}
   \label{fig:calibration}
 \end{figure}
 
-\begin{figure}[h]
-  \centering
-  \includegraphics[width=0.85\linewidth]{figures/confusion}
-  \caption{Test confusion matrices, rows normalised, against rater~1. Right column: rater~2 against rater~1. Grammar raters almost always agree; specificity raters disagree mostly by one point, and the model's errors are of the same kind but under-predict 5.}
-  \label{fig:confusion}
-\end{figure}
 
-\begin{figure}[h]
+\subsection{What the models read}
+
+\begin{table}[H]
+  \caption{Hand-crafted features on validation. Spearman correlation of each feature with the rater mean, and calibrated split-half QWK of a Ridge regression on one feature or one group (trained on the training set).
+  Kiwi's re-spacing disagreement (\texttt{space\_missing}) is the strongest single grammar feature; keyword coverage is the strongest specificity feature.}
+  \label{tab:probe}
+  \centering\small
+  \input{tables/feature_probe}
+\end{table}
+
+\begin{table}[H]
+  \caption{Strongest character n-grams of the official tf-idf + Ridge model (refitted on the training set with the same settings; largest positive and negative coefficients, overlapping n-grams removed).}
+  \label{tab:terms}
+  \centering\small
+  \input{tables/tfidf_terms}
+\end{table}
+
+\begin{table}[H]
+  \caption{The 50 validation essays with the largest \cont{} errors of the final model (25 too high, 25 too low), read and assigned one type each by the author. Length in characters (all validation essays: median 285). Excerpts are at most 30 characters.}
+  \label{tab:cases}
+  \centering\small
+  \resizebox{\linewidth}{!}{\input{tables/error_cases}}
+\end{table}
+
+\begin{table}[H]
+  \caption{Mean change of the calibrated prediction under each change (500 validation essays). ``Human'': the direction a rater should move. Bold: moved against that direction by more than 0.05 with a 95\% interval excluding zero. ``Clipped'': the final model with standardised features clipped to $\pm5$.}
+  \label{tab:gaming}
+  \centering\small
+  \resizebox{\linewidth}{!}{\input{tables/gaming}}
+\end{table}
+
+\subsection{Data}
+
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/eda_scores}
   \caption{Training-set score distributions (mean of two raters). Grammar is skewed toward 4--5; specificity is centred at 3.}
   \label{fig:eda}
 \end{figure}
 
-\paragraph{Reproducibility.}
+\subsection{Reproducibility}
 Every run directory under \texttt{results/runs/} stores the resolved configuration, the git commit, the seed, the per-epoch history and the validation predictions.
 The final configuration was frozen in \texttt{results/selection.md} before the single test evaluation recorded in \texttt{results/test\_access.md}.

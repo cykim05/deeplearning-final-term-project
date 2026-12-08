@@ -11,6 +11,7 @@ This project is Part~2 of a two-part course project.
 In Part~1 we implemented word2vec from scratch in NumPy and trained Korean word vectors with a Kiwi morpheme tokenizer.
 Here we keep the same constraint (every network layer and its backward pass written by hand) and grow the model in the order of the textbook \citep{saito2018dlfs2}: embeddings (ch.~4), recurrent networks (ch.~6) and attention (ch.~8).
 Each step changes one thing, so the steps form an ablation.
+The final model, an ensemble of character and eojeol BiLSTMs with morphological-analyser features, reaches test QWK 0.667 on \expr{} and 0.417 on \cont{}, against 0.481 and 0.254 for the official tf-idf baseline, and stays ahead of that baseline when both are given the same score calibration.
 
 Our main findings are:
 \begin{itemize}
@@ -20,8 +21,10 @@ Our main findings are:
   \item \textbf{A morphological analyser makes a good spelling checker.} Four features derived from Kiwi's re-spacing and typo correction raise an eojeol BiLSTM's \expr{} QWK from 0.56 to 0.62 on validation, the largest single gain in the ablation.
   \item \textbf{Calibrate before you compare.} Re-fitting the four rounding boundaries on validation data raises even the official tf-idf baseline from 0.48 to 0.60 (\expr{}) on validation.
         We therefore calibrate every model, the baseline included, and report gains over the calibrated baseline.
-  \item \textbf{The specificity score can be gamed.} Changing essays without retraining, one appended line of the prompt's keywords raises the final model's specificity score by 0.8 points, and specific sentences copied from another prompt by 0.5, while sentence order is ignored entirely. Holding the hand-crafted features fixed separates what the networks read from what the features contribute: the keyword feature is both the easiest thing to game and what lets the model notice an essay written for another prompt.
+  \item \textbf{The specificity score can be gamed.} In an intervention study without retraining, one appended line of the prompt's keywords raises the final model's specificity score by 0.8 points and specific sentences copied from another prompt by 0.5, while sentence order is ignored entirely.
+        Holding the hand-crafted features fixed separates the networks from the features: the keyword feature is both the easiest thing to game and what lets the model notice an essay written for another prompt.
   \item \textbf{What did not help} is reported as well: attention pooling, a soft-label head, multi- versus single-task training, and a new prompt-conditioned attention aimed at unseen prompts all changed validation QWK by less than the seed-to-seed spread.
+        A single two-stream model that reads characters and eojeols at once does not replace the two-model ensemble, because the two streams need very different training lengths.
 \end{itemize}
 
 \paragraph{Related work.}

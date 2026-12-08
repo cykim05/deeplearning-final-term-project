@@ -38,5 +38,8 @@ S7 & 6 & char BiLSTM + all features (30 ep.) & 0.661{\scriptsize$\pm$0.008} & 0.
 S7 & 6 & eojeol BiLSTM + all features & 0.627{\scriptsize$\pm$0.003} & 0.397{\scriptsize$\pm$0.009} \\
 S7 & 4,6 & morph BiLSTM + word2vec + all features & 0.598{\scriptsize$\pm$0.010} & 0.392{\scriptsize$\pm$0.008} \\
 S7 & 4 & char n-gram bag + all features & 0.601{\scriptsize$\pm$0.004} & 0.373{\scriptsize$\pm$0.010} \\
+\midrule
+S8 & 6 & char + eojeol two-stream BiLSTM + all features, shared head & 0.625{\scriptsize$\pm$0.004} & 0.406{\scriptsize$\pm$0.013} \\
+S8 & 6 & \quad routed: char $\to$ \expr{}, eojeol $\to$ \cont{} (1 seed) & 0.667 & 0.370 \\
 \bottomrule
 \end{tabular}

@@ -39,6 +39,8 @@ ROWS = [
     ("S7", "6", "eojeol BiLSTM + all features", "s7_eojeol"),
     ("S7", "4,6", "morph BiLSTM + word2vec + all features", "s7_morph"),
     ("S7", "4", "char n-gram bag + all features", "s7_cngram"),
+    ("S8", "6", "char + eojeol two-stream BiLSTM + all features, shared head", "s8_dual__route-shared"),
+    ("S8", "6", "\\quad routed: char $\\to$ \\expr{}, eojeol $\\to$ \\cont{} (1 seed)", "s8_dual__route-routed"),
 ]
 TRAITS = ["expression_2", "content_2"]
 
@@ -59,7 +61,8 @@ def main():
         for t in TRAITS:
             v = g[f"val_cal_qwk_{t}"].dropna()
             rec[f"{t}_mean"], rec[f"{t}_std"] = (round(v.mean(), 4), round(v.std(), 4)) if len(v) else (None, None)
-            cells.append(f"{v.mean():.3f}{{\\scriptsize$\\pm${v.std():.3f}}}" if len(v) else "--")
+            sd = f"{{\\scriptsize$\\pm${v.std():.3f}}}" if len(v) > 1 else ""
+            cells.append(f"{v.mean():.3f}{sd}" if len(v) else "--")
         out.append(rec)
         if step != prev:
             tex.append("\\midrule")
