@@ -1,4 +1,12 @@
-"""학습 루프: 길이 버킷 배치, AdamW, 기울기 클리핑, val QWK로 조기 종료."""
+"""학습 루프: 길이 버킷 배치, AdamW, 기울기 클리핑, val QWK로 조기 종료.
+
+train.token_dropout = p면 학습 때 토큰을 확률 p로 <unk>(1번)으로 바꾼다 (단어 드롭아웃).
+어휘가 큰 단위(어절, 글자 n-gram)는 드문 토큰을 외워 금방 과적합하므로 이것이 주된 정규화 수단이다.
+마스크는 그대로 두므로 역방향 LSTM의 유효 구간 계산과 충돌하지 않는다.
+
+train.select: 조기 종료와 최고 에폭 선택 기준. qwk(기본, 반올림한 val QWK 평균) | mse(val MSE 평균, 낮을수록 좋음).
+반올림 QWK는 에폭마다 출렁이고 나중에 임계값을 다시 맞추므로, 매끄러운 mse가 더 안정적인 기준일 수 있다.
+"""
 from __future__ import annotations
 
 import time
@@ -43,6 +51,8 @@ def fit(model, train_seqs, train_y, val_seqs, val_df, traits, cfg, log, train_fe
         t0, losses, gnorms = time.time(), [], []
         for idx in length_buckets(lengths, t["batch_size"], rng):
             ids, mask = pad_batch([train_seqs[i] for i in idx], t.get("max_len"))
+            if t.get("token_dropout"):
+                ids = numpy.where((rng.random(ids.shape) < t["token_dropout"]) & (mask > 0), 1, ids).astype(ids.dtype)
             f = to_gpu(train_feats[idx]) if train_feats is not None else None
             # 선형 warmup 뒤 코사인 감소
             lr = t["lr"] * (step / max(warm, 1) if step < warm else 0.5 * (1 + numpy.cos(numpy.pi * (step - warm) / max(total - warm, 1))))
@@ -54,17 +64,18 @@ def fit(model, train_seqs, train_y, val_seqs, val_df, traits, cfg, log, train_fe
         pred = predict(model, val_seqs, val_feats, max_len=t.get("max_len"))
         sc = val_scores(val_df, pred, traits)
         qwk = float(numpy.mean([sc[x]["qwk"] for x in traits]))
+        crit = -float(numpy.mean([sc[x]["mse"] for x in traits])) if t.get("select", "qwk") == "mse" else qwk
         row = {"epoch": epoch, "loss": float(numpy.mean(losses)), "grad_norm": float(numpy.median(gnorms)),
                "lr": lr, "sec": round(time.time() - t0, 1), "val_qwk_mean": qwk,
                **{f"val_{k}_{x}": sc[x][k] for x in traits for k in ("qwk", "mse")}}
         history.append(row)
         log(" ".join(f"{k}={v:.4f}" if isinstance(v, float) else f"{k}={v}" for k, v in row.items()))
-        if qwk > best + t.get("min_delta", 1e-4):
-            best, best_state, bad, best_pred = qwk, model.state(), 0, pred
+        if crit > best + t.get("min_delta", 1e-4):
+            best, best_state, bad, best_pred, best_epoch = crit, model.state(), 0, pred, epoch
         else:
             bad += 1
             if bad >= t.get("patience", 4):
-                log(f"조기 종료: {t.get('patience', 4)} 에폭 동안 val QWK가 늘지 않음")
+                log(f"조기 종료: {t.get('patience', 4)} 에폭 동안 val {t.get('select', 'qwk')}이(가) 나아지지 않음")
                 break
     model.load_state(best_state)
-    return history, best, best_pred
+    return history, best_epoch, best_pred

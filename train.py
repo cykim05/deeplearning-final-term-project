@@ -48,14 +48,14 @@ def main():
                           n_train=len(train_df), n_val=len(val_df))
     log(f"{cfg['name']}: unit={cfg['data']['unit']} vocab={len(vocab):,} params={n_params:,} "
         f"backend={meta['backend']} emb_init_coverage={hit:.3f}")
-    history, best, pred = fit(model, tr_seq, y, va_seq, val_df, traits, cfg, log,
+    history, best_epoch, pred = fit(model, tr_seq, y, va_seq, val_df, traits, cfg, log,
                               feat(train_df) if feat else None, feat(val_df) if feat else None)
     pd.DataFrame(history).to_csv(out / "history.csv", index=False)
     pd.DataFrame({"id": val_df.id, **{t: pred[:, j] for j, t in enumerate(traits)}}).to_csv(out / "val_pred.csv", index=False)
-    best_row = max(history, key=lambda r: r["val_qwk_mean"])
+    best_row = history[best_epoch - 1]
     (out / "metrics_val.json").write_text(json.dumps(best_row, indent=1))
     numpy.savez_compressed(out / "model.npz", **model.state())
-    log(f"best val QWK(mean of traits)={best:.4f} at epoch {best_row['epoch']}")
+    log(f"best val QWK(mean of traits)={best_row['val_qwk_mean']:.4f} at epoch {best_epoch}")
 
 
 if __name__ == "__main__":
