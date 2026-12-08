@@ -1,1 +1,74 @@
-% method
+\section{Method}
+\label{sec:method}
+
+All code, configurations, run logs and predictions are in \repourl; the README lists the exact commands that reproduce every number in this report.
+
+\subsection{Data and evaluation}
+We use the AI Hub descriptive-writing assessment data (dataSetSn 71818) through the official preparation script of the course task (seed 42, unchanged).
+Each essay was written by a grade 5--9 student in response to one of 60 prompts and was scored 1--5 by two raters on many traits; we predict two of them:
+\expr{} (\texttt{expression\_2}, grammatical appropriateness: spelling and word spacing) and \cont{} (\texttt{content\_2}, specificity of the explanation).
+The split is fixed: 25{,}570 training and 2{,}841 validation essays from 54 prompts, and 4{,}000 test essays of which 450 come from six prompts never seen in training (\emph{unseen}).
+The target of a regression head is the mean of the two raters (0.5 steps).
+The official metric rounds a prediction with $\lfloor x+0.5\rfloor$, computes quadratic weighted kappa (QWK)~\citep{cohen1968weighted} against \emph{each} rater and averages the two.
+We report this QWK with a 1{,}000-sample bootstrap 95\% interval, and the MSE of the unrounded prediction against the rater mean.
+Inter-rater QWK on test is 0.945 for \expr{} and 0.575 for \cont{}; we use it as a reference ceiling.
+
+\subsection{Input units}
+A Korean essay can be cut at several granularities, and each keeps or discards different evidence about grammar (Table~\ref{tab:units}).
+Word spacing errors are visible only to units that keep the spaces; a morphological analyser (Kiwi~\citep{lee2024kiwi}, the tokenizer of Part~1) normalises many misspellings away.
+
+\begin{table}[t]
+  \caption{Input units. Lengths are tokens per training essay (mean / 95th percentile).}
+  \label{tab:units}
+  \centering\small
+  \begin{tabular}{llrl}
+    \toprule
+    Unit & Example for 맞춤법을 틀렸다 & Length & What survives \\
+    \midrule
+    \texttt{char}          & 맞 춤 법 을 \_ 틀 렸 다          & 264 / 392 & spelling and spacing \\
+    \texttt{jamo}          & ㅁ ㅏ ㅈ ㅊ ㅜ ㅁ \dots         & 537 / 797 & also final-consonant errors \\
+    \texttt{eojeol}        & 맞춤법을 / 틀렸다                & 65 / 97  & spacing (as word forms) \\
+    \texttt{morph\_all}    & 맞춤법 / 을 / 틀리 / 었 / 다     & 137 / 202 & normalised morphemes \\
+    \texttt{morph\_content}& 맞춤법 / 틀리                   & 59 / 89  & content morphemes only \\
+    \texttt{cngram}        & \_맞, 맞춤, 춤법, \dots (1--3 chars) & 665 / 985 & bag of sub-word pieces \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Models: following the textbook chapter by chapter}
+Every network is written from scratch in NumPy with hand-derived backward passes, following \citet{saito2018dlfs2}.
+On GPU the same code runs on CuPy, exactly as the textbook's \texttt{GPU=True} switch does; CuPy is used only as an array library (no automatic differentiation).
+Each new layer is verified against central-difference numerical gradients in float64 (\texttt{tests/test\_gradients.py}).
+\begin{itemize}
+  \item \textbf{Bag of embeddings} (ch.~4). Embedding lookup, masked mean over tokens, then a two-layer MLP.
+        With \texttt{morph\_all} tokens the embeddings can be initialised from the CBOW word2vec of Part~1~\citep{mikolov2013distributed}, retrained on the training essays only.
+        With \texttt{cngram} tokens this is a fastText-style bag of character n-grams~\citep{bojanowski2017enriching}.
+  \item \textbf{BiLSTM} (ch.~6). The textbook \texttt{TimeLSTM}~\citep{hochreiter1997lstm} extended to two directions and variable lengths:
+        the backward direction re-reads each essay's valid span in reverse, so it starts at the last real token rather than at padding, and the output is mean-pooled over the mask.
+        Both directions run in one time loop with batched matrix products, which halves the number of Python iterations.
+  \item \textbf{Attention pooling} (ch.~8). The textbook \texttt{AttentionWeight}+\texttt{WeightSum} with a learned query vector $q$ in place of the decoder state: $a=\mathrm{softmax}(H q)$, $c=\sum_t a_t h_t$~\citep{bahdanau2015attention}.
+  \item \textbf{Prompt-conditioned attention} (new). The query is shifted by the prompt: $u = q + W_p\,\bar{e}(\text{prompt}+\text{keywords})$, where $\bar e$ is the mean embedding of the prompt tokens (sharing the essay embedding matrix).
+        The same prompt yields the same query, so the model must learn \emph{from the prompt text} what to attend to, which is the only route by which it can adapt to an unseen prompt.
+\end{itemize}
+Both traits share the encoder and have separate outputs (multi-task); a single-trait variant is used in the ablation.
+The \emph{mean} head regresses the rater mean with MSE; the \emph{soft} head predicts a distribution over the five scores and is trained with cross-entropy against the two raters' empirical distribution~\citep{peterson2019human}, predicting its expectation.
+Hand-crafted essay-level features (Section~\ref{sec:features}) can be concatenated to the pooled vector.
+
+\subsection{Spelling-checker and specificity features}
+\label{sec:features}
+We turn Kiwi into a spelling checker: \texttt{space\_missing} is the fraction of character boundaries where Kiwi's re-spacing inserts a space the student omitted, \texttt{space\_extra} the converse, and \texttt{typo\_rate} the fraction of morphemes that Kiwi's typo model had to correct.
+For specificity we count numerals, proper nouns and foreign words, example markers (\emph{e.g.}, 예를 들어), content-morpheme diversity, sentence-length spread and the coverage of the prompt keywords.
+All features are standardised with training statistics only.
+
+\subsection{Training}
+AdamW~\citep{loshchilov2019adamw} with linear warm-up and cosine decay, gradient-norm clipping at 5, dropout, and word dropout (each training token is replaced by \texttt{<unk>} with probability $p$)~\citep{iyyer2015deep}.
+The LSTM forget-gate bias starts at 1~\citep{jozefowicz2015empirical}.
+Batches are bucketed by length; essays longer than the length cap keep their first two thirds and last third.
+Early stopping and the reported epoch use the validation set only.
+
+\subsection{Calibrating the score boundaries}
+A regression model trained with MSE shrinks toward the mean, so fixed rounding at $k{+}0.5$ rarely produces the extreme scores and QWK suffers.
+For each trait we fit four boundaries on validation predictions by coordinate search, maximising the official two-rater QWK, and map predictions through the monotone piecewise-linear function that sends those boundaries to 1.5, \dots, 4.5.
+The mapped predictions are still continuous, so the unchanged official \texttt{evaluate.py} applies, and MSE stays meaningful.
+Because fitting and scoring on the same validation set is optimistic, every \emph{validation} number we compare is the split-half estimate: boundaries fitted on a random half and scored on the other half, averaged over repeats.
+We apply exactly the same calibration to the tf-idf baseline, so that the comparison isolates the model.
