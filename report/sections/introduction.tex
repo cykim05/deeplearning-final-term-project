@@ -20,6 +20,7 @@ Our main findings are:
   \item \textbf{A morphological analyser makes a good spelling checker.} Four features derived from Kiwi's re-spacing and typo correction raise an eojeol BiLSTM's \expr{} QWK from 0.56 to 0.62 on validation, the largest single gain in the ablation.
   \item \textbf{Calibrate before you compare.} Re-fitting the four rounding boundaries on validation data raises even the official tf-idf baseline from 0.48 to 0.60 (\expr{}) on validation.
         We therefore calibrate every model, the baseline included, and report gains over the calibrated baseline.
+  \item \textbf{The specificity score can be gamed.} Changing essays without retraining, one appended line of the prompt's keywords raises the final model's specificity score by 0.8 points, and specific sentences copied from another prompt by 0.5, while sentence order is ignored entirely. Holding the hand-crafted features fixed separates what the networks read from what the features contribute: the keyword feature is both the easiest thing to game and what lets the model notice an essay written for another prompt.
   \item \textbf{What did not help} is reported as well: attention pooling, a soft-label head, multi- versus single-task training, and a new prompt-conditioned attention aimed at unseen prompts all changed validation QWK by less than the seed-to-seed spread.
 \end{itemize}
 

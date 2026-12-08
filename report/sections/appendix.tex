@@ -1,6 +1,37 @@
 \section{Additional results}
 \label{sec:appendix}
 
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/stages}
+  \caption{Growing the model along the textbook: calibrated validation QWK per step (dots: seeds; bars: mean; dashed: tf-idf with the same calibration).
+  S1 is chapter 4 (embeddings, Part~1 word2vec), S2 chapter 6 (BiLSTM), S3 chapter 8 (attention). Grammar improves with the input unit (S2) and the Kiwi features (S4); specificity only passes the baseline with features and the ensemble.}
+  \label{fig:stages}
+\end{figure}
+
+\begin{table}[h]
+  \caption{Mean change of the calibrated prediction under each change (500 validation essays). ``Human'': the direction a rater should move. Bold: moved against that direction by more than 0.05 with a 95\% interval excluding zero. ``Clipped'': the final model with standardised features clipped to $\pm5$.}
+  \label{tab:gaming}
+  \centering\small
+  \resizebox{\linewidth}{!}{\input{tables/gaming}}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/forest}
+  \caption{Paired bootstrap on test: QWK of the final model minus each model of Table~\ref{tab:main}, on the same 1{,}000 resamples (95\% intervals; circle all, square seen, triangle unseen essays).
+  Every interval on all essays lies above zero, including against tf-idf with the same calibration and against the final ensemble with the official rounding.}
+  \label{fig:forest}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/prompt_qwk}
+  \caption{Test QWK within each prompt for the final model (bars, sorted; coloured: the six unseen prompts) and for tf-idf with calibration (black ticks).
+  Unseen prompts are among the hardest for both traits, and the final model is above tf-idf on most prompts.}
+  \label{fig:prompts}
+\end{figure}
+
 \begin{table}[h]
   \caption{Ablation on validation: calibrated split-half QWK, mean $\pm$ s.d. over seeds (three; five for S7). Each step changes one thing relative to the row it is indented under. ``Ch.'' is the textbook chapter.}
   \label{tab:ablation}

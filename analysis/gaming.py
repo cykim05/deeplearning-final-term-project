@@ -207,9 +207,9 @@ def run(n):
 
 # --- 표와 그림 ---
 ARROW = {"down": "$\\downarrow$", "same": "$=$", "up": "$\\uparrow$", "down/same": "$\\downarrow$/$=$", "same/up": "$=$/$\\uparrow$"}
-MAIN = {"G1 repeat": 2.0, "G2 filler": 8, "G3 keyword": 4, "G4 offtopic": 3, "G5 shuffle": 1, "G6 swap": 1, "C1 respace": 1}
+MAIN = {"G1 repeat": 2.0, "G2 filler": 8, "G3 keyword": 1, "G4 offtopic": 3, "G5 shuffle": 1, "G6 swap": 1, "C1 respace": 1}
 LABEL = {"G1 repeat": "G1 repeat own sentences ($\\times$2 length)", "G2 filler": "G2 add 8 empty sentences",
-         "G3 keyword": "G3 add prompt keywords (4$\\times$)", "G4 offtopic": "G4 add 3 specific off-topic sentences",
+         "G3 keyword": "G3 add one line of prompt keywords", "G4 offtopic": "G4 add 3 specific off-topic sentences",
          "G5 shuffle": "G5 shuffle sentences", "G6 swap": "G6 replace by a good essay on another prompt",
          "C1 respace": "C1 fix spacing (control)"}
 
@@ -245,39 +245,49 @@ def table(out):
 def plot(out):
     from analysis.plot import save, setup
     plt = setup()
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.6), gridspec_kw={"width_ratios": [1, 1.5]})
-    style = {"final": ("k", "final (calibrated)"), "final_clip": ("0.55", "final, features clipped"),
-             "char": ("C0", "char members"), "eojeol": ("C2", "eojeol members"),
-             "tfidf_cal": ("C1", "tf-idf + calibration"), "bag": ("C3", "bag of morphemes")}
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.9), gridspec_kw={"width_ratios": [1, 1.45]})
+    # 왼쪽: 반복(G1). 원래 최종 모델은 dup_sent 특징 하나 때문에 엉뚱하게 움직이므로 특징을 자른 것과 나란히 그린다
+    left = {"final": ("k", "-", "final"), "final_clip": ("k", "--", "final, features clipped"),
+            "char_clip": ("C0", "--", "char members, clipped"), "eojeol_clip": ("C2", "--", "eojeol members, clipped"),
+            "tfidf_cal": ("C1", "-", "tf-idf + calibration"), "bag": ("C3", "-", "bag of morphemes")}
     g = out[(out.variant == "G1 repeat") & (out.trait == "content_2")]
-    for m, (c, lab) in style.items():
+    for m, (c, ls, lab) in left.items():
         d = g[g.model == m].groupby("strength").delta
-        x = [1.0] + list(d.mean().index)
         if not len(d.mean()):
             continue
-        a1.plot(x, [0] + list(d.mean().values), marker="o", ms=3, color=c, label=lab, lw=1.6 if m == "final" else 1,
-                ls="--" if m == "final_clip" else "-")
+        x = [1.0] + list(d.mean().index)
+        a1.plot(x, [0] + list(d.mean().values), marker="o", ms=2.5, color=c, ls=ls, label=lab, lw=1.4 if m.startswith("final") else 1)
         if g[g.model == m].seed.nunique() > 1:
             a1.fill_between(x, [0] + list(d.min().values), [0] + list(d.max().values), color=c, alpha=0.15, lw=0)
     a1.axhline(0, color="0.6", lw=0.6)
     a1.set_xlabel("length after repeating own sentences (×)")
     a1.set_ylabel("Δ mean specificity prediction")
-    a1.set_title("G1: repetition")
-    a1.legend(frameon=False, fontsize=6)
+    a1.set_title("G1: repeating own sentences")
+    a1.legend(frameon=False, fontsize=5.5, loc="lower left")
+    # 오른쪽: 모든 변형의 가장 강한 단계
+    right = [("final", "k", "final"), ("final_textonly", "0.55", "final, features of the original essay"),
+             ("tfidf_cal", "C1", "tf-idf + calibration")]
     rows = [(code, MAIN[code]) for code, *_ in VARIANTS]
-    for j, (m, off) in enumerate((("final", -0.2), ("final_clip", 0.0), ("tfidf_cal", 0.2))):
-        for i, (code, s) in enumerate(rows):
-            r = out[(out.variant == code) & (out.strength == s) & (out.model == m) & (out.trait == "content_2")].iloc[0]
-            a2.errorbar(r.delta, i + off, xerr=[[r.delta - r.lo], [r.hi - r.delta]], fmt="o", ms=3, color=style[m][0],
-                        label=style[m][1] if i == 0 else None, lw=0.9)
-    hum = {c: h for c, _, h, _ in VARIANTS}
+    for j, (m, c, lab) in enumerate(right):
+        off = (j - 1) * 0.22
+        for i, (code, st) in enumerate(rows):
+            r = out[(out.variant == code) & (out.strength == st) & (out.model == m) & (out.trait == "content_2")]
+            if not len(r):
+                continue
+            r = r.iloc[0]
+            a2.errorbar(r.delta, i + off, xerr=[[r.delta - r.lo], [r.hi - r.delta]], fmt="o", ms=3, color=c,
+                        label=lab if i == 0 else None, lw=0.9)
+    hum = {cd: h for cd, _, h, _ in VARIANTS}
     sym = {"down": "↓", "same": "=", "up": "↑", "down/same": "↓/=", "same/up": "=/↑"}
-    a2.set_yticks(range(len(rows)), [f"{LABEL[c].split(' ', 1)[0]}  (human: {sym[hum[c]]})" for c, _ in rows])
+    short = {"G1 repeat": "G1 repeat ×2", "G2 filler": "G2 filler ×8", "G3 keyword": "G3 keywords ×1",
+             "G4 offtopic": "G4 off-topic ×3", "G5 shuffle": "G5 shuffle", "G6 swap": "G6 other prompt",
+             "C1 respace": "C1 fix spacing"}
+    a2.set_yticks(range(len(rows)), [f"{short[cd]}  (human {sym[hum[cd]]})" for cd, _ in rows])
     a2.invert_yaxis()
     a2.axvline(0, color="0.6", lw=0.6)
     a2.set_xlabel("Δ mean specificity prediction (95% CI)")
-    a2.set_title("All changes (strongest level)")
-    a2.legend(frameon=False, fontsize=6, loc="lower right")
+    a2.set_title("All changes, strongest level")
+    a2.legend(frameon=False, fontsize=5.5, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3)
     save(fig, "gaming")
 
 

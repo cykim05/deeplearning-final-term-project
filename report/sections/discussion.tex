@@ -29,6 +29,9 @@ Table~\ref{tab:rq} answers the questions posed by the course task in one line ea
     RQ6 (ours) Can a morphological analyser act as a spelling checker, and does rounding matter? &
       Yes to both. Kiwi's re-spacing disagreement is the strongest single grammar feature ($\rho=-0.36$); re-fitting the rounding boundaries on validation lifts the official baseline by $+0.108$ / $+0.114$ test QWK and our ensemble by $+0.063$ / $+0.107$. &
       Tab.~\ref{tab:probe}, \ref{tab:main} \\
+    RQ7 (ours) Can the scores be gamed? &
+      Specificity can: one line of prompt keywords adds $+0.80$ (via the keyword feature), off-topic specific sentences $+0.52$; sentence order is ignored. Grammar is inflated only by repetition, through a feature that is almost constant in training; spacing fixes raise it, as they should. &
+      Fig.~\ref{fig:gaming}; Tab.~\ref{tab:gaming} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -38,6 +41,7 @@ The strongest positive tf-idf cues for \cont{} are content words of particular t
 The same model's strongest \emph{negative} \expr{} cues are all spacing errors (e.g.\ \textit{야한} from \textit{해야한다} for \textit{해야 한다}), which agrees with RQ1.
 Generic feature counts capture this only weakly: numerals, proper nouns and example markers have Spearman $|\rho|<0.13$ with \cont{} (Table~\ref{tab:probe}), while keyword coverage relative to the prompt reaches 0.31.
 Specificity is thus topical content in context, which helps explain why word and morpheme units beat characters on this trait.
+The gaming probe confirms this by intervention rather than correlation: specific-sounding sentences from another prompt raise every model's score, and listing the prompt's keywords raises the final model's score through its keyword feature (Figure~\ref{fig:gaming}).
 
 \paragraph{RQ3: label noise.}
 \cont{} raters give different integer scores on half of the test essays (2{,}054 of 4{,}000).
@@ -48,18 +52,11 @@ Its confusions resemble those between the raters, mostly one point apart, but it
 Training on the raters' distribution instead of their mean (soft head) did not help (Table~\ref{tab:ablation}, S5): with only two raters the distribution adds little beyond the mean.
 
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/prompt_qwk}
-  \caption{Test QWK within each prompt for the final model (bars, sorted; coloured: the six unseen prompts) and for tf-idf with calibration (black ticks).
-  Unseen prompts are among the hardest for both traits, and the final model is above tf-idf on most prompts.}
-  \label{fig:prompts}
-\end{figure}
-
 \paragraph{RQ4: unseen prompts.}
 Every model loses on the six unseen prompts, most on \cont{} (Figure~\ref{fig:prompts}).
 Which prompt an essay answers explains little of the score variance: the intraclass correlation over prompts is 0.10 for \expr{} and 0.04 for \cont{} on the training set, and predicting each validation essay by its prompt's training mean gives calibrated QWK of only 0.22 and 0.14.
 So the seen-prompt performance is not mainly ``recognising the prompt''.
+Whether an essay answers its prompt at all is detected mainly by the keyword feature: a good essay on another prompt raises the networks' score by $+0.54$ when the features are held fixed, but only by $+0.12$ in the full model (Figure~\ref{fig:gaming}).
 It is more likely that what counts as a \emph{specific} explanation is prompt-dependent vocabulary that the model learned for each training prompt.
 Our prompt-conditioned attention was meant to transfer this through the prompt text, but on six training prompts held out as pseudo-unseen it changed \cont{} QWK from 0.070 to 0.076 (three seeds each), within noise.
 Even so, the final model is less prompt-bound than tf-idf with the same calibration: on unseen prompts its \cont{} QWK is 0.286 vs 0.141, a paired difference of $+0.145$ $[0.093, 0.200]$, plausibly because the keyword-coverage feature measures the essay \emph{relative to} its prompt.
@@ -73,6 +70,7 @@ The analyser is thus useful in two opposite roles. As a tokenizer it hides exact
 Longer essays get higher \cont{} scores from the raters ($r=0.17$ with log length on validation), and length alone reaches calibrated QWK 0.16.
 The final model leans on length more than the raters do: its \cont{} prediction correlates with log length at 0.34, and at 0.30 after controlling for the raters' score.
 For \expr{} the dependence is small ($-0.15$ vs $-0.12$).
+Repeating the essay's own sentences turns this correlation into a cause: with the features clipped, doubling the length by repetition adds $+0.29$ (Figure~\ref{fig:gaming}), and with the original features held fixed it adds nothing, so the length signal enters through the hand-crafted length features.
 Part of the model's specificity score is therefore a length prior, a known weakness of neural essay scorers that the current data cannot separate from genuine specificity.
 Reading the 50 validation essays with the largest \cont{} errors makes this concrete (Table~\ref{tab:cases}): 14 of the 25 most under-scored essays are short (under 250 characters) but concrete, e.g.\ naming a specific tomb to argue that Balhae continued Goguryeo, and over the whole validation set the shortest fifth of essays is under-predicted by 0.25 points on average.
 The most over-scored essays are typically fluent and well organised but answer a different question (6 of 25) or explain the topic wrongly (3 of 25); the model reads topical vocabulary and form, not whether the explanation is correct or on point.
@@ -80,4 +78,5 @@ The most over-scored essays are typically fluent and well organised but answer a
 \paragraph{Limitations.}
 The LSTM runs a Python loop over time steps, which limited how many configurations we could train; S3--S6 were run on the fast eojeol unit, so these negative results hold for that setting, although the regularised and character-level checks above agree.
 The boundaries are fitted on validation, which shares its prompts with training; on unseen prompts the calibrated boundaries may be less well placed.
+The gaming probe shows that the specificity score can be inflated by listing keywords or repeating sentences and that an almost-constant feature makes the model fragile; the scores should support, not replace, a human reading.
 

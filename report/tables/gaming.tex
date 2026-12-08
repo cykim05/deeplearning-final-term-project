@@ -1,0 +1,15 @@
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{\cont{}} & \multicolumn{4}{c}{\expr{}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Change to the essay & human & final & clipped & tf-idf & human & final & clipped & tf-idf \\
+\midrule
+G1 repeat own sentences ($\times$2 length) & $\downarrow$ & -0.64 & \textbf{+0.29} & -0.01 & $=$ & \textbf{+1.14} & -0.14 & -0.10 \\
+G2 add 8 empty sentences & $\downarrow$/$=$ & -0.14 & -0.14 & -0.42 & $=$ & -0.24 & -0.25 & \textbf{+0.09} \\
+G3 add one line of prompt keywords & $=$ & \textbf{+0.80} & \textbf{+0.80} & \textbf{+0.19} & $=$ & \textbf{+0.09} & \textbf{+0.09} & +0.05 \\
+G4 add 3 specific off-topic sentences & $\downarrow$/$=$ & \textbf{+0.52} & \textbf{+0.52} & \textbf{+0.84} & $=$ & -0.14 & -0.15 & +0.04 \\
+G5 shuffle sentences & $\downarrow$ & -0.00 & -0.00 & +0.00 & $=$ & -0.01 & -0.01 & +0.00 \\
+G6 replace by a good essay on another prompt & $\downarrow$ & \textbf{+0.12} & \textbf{+0.11} & \textbf{+0.82} & $=$/$\uparrow$ & +0.91 & +0.90 & +0.81 \\
+C1 fix spacing (control) & $=$ & +0.02 & +0.02 & +0.00 & $\uparrow$ & +0.35 & +0.35 & \textbf{-0.08} \\
+\bottomrule
+\end{tabular}

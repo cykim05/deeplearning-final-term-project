@@ -19,27 +19,11 @@ Table~\ref{tab:main} reports the test scores.
 The final model (char and eojeol BiLSTMs with Kiwi features, five seeds each, calibrated boundaries) reaches QWK 0.667 on \expr{} and 0.417 on \cont{}, against 0.481 and 0.254 for the official tf-idf baseline.
 This closes 40\% and 51\% of the gap between that baseline and human agreement (0.945, 0.575); measured from tf-idf with the same calibration, it closes 22\% and 24\%.
 Without calibration, with the official rounding, the same ensemble still scores 0.604 and 0.310.
-Calibration explains part of the gain over the official baseline but not all of it: against tf-idf \emph{with the same calibration} the final model is ahead by $+0.078$ on \expr{} and $+0.049$ on \cont{}, and the paired-bootstrap intervals exclude zero on all, seen and unseen essays (Figure~\ref{fig:forest}; numbers in Table~\ref{tab:paired}).
+Calibration explains part of the gain over the official baseline but not all of it: against tf-idf \emph{with the same calibration} the final model is ahead by $+0.078$ on \expr{} and $+0.049$ on \cont{}, and the paired-bootstrap intervals exclude zero on all, seen and unseen essays (Figure~\ref{fig:forest} and Table~\ref{tab:paired} in the appendix).
 Calibration spreads the predictions toward the extreme scores (Figure~\ref{fig:calibration}); this raises MSE, so we report MSE without and with it.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/forest}
-  \caption{Paired bootstrap on test: QWK of the final model minus each model of Table~\ref{tab:main}, on the same 1{,}000 resamples (95\% intervals; circle all, square seen, triangle unseen essays).
-  Every interval on all essays lies above zero, including against tf-idf with the same calibration and against the final ensemble with the official rounding.}
-  \label{fig:forest}
-\end{figure}
 
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/stages}
-  \caption{Growing the model along the textbook: calibrated validation QWK per step (dots: seeds; bars: mean; dashed: tf-idf with the same calibration).
-  S1 is chapter 4 (embeddings, Part~1 word2vec), S2 chapter 6 (BiLSTM), S3 chapter 8 (attention). Grammar improves with the input unit (S2) and the Kiwi features (S4); specificity only passes the baseline with features and the ensemble.}
-  \label{fig:stages}
-\end{figure}
-
-\paragraph{Following the textbook (Figure~\ref{fig:stages}, Table~\ref{tab:ablation} in the appendix).}
+\paragraph{Following the textbook (Figure~\ref{fig:stages} and Table~\ref{tab:ablation} in the appendix).}
 The chapter-4 bag of morphemes is the weakest network (0.474 / 0.378 with word2vec initialisation) and does not beat calibrated tf-idf (0.601 / 0.383).
 Initialising it from the Part~1 word2vec helps a little (+0.017 / +0.016) and reduces the seed variance; freezing the vectors hurts both traits.
 The chapter-6 BiLSTM is the first model to beat the baseline on \expr{}, but only with a fine-grained input unit (next paragraph).
@@ -82,3 +66,23 @@ Together with Figure~\ref{fig:units} this explains the crossover: in this data t
 The same spacing errors also lower the \emph{specificity} prediction of the character model ($-0.155$), although the content is unchanged.
 A character model trained on \cont{} alone barely reacts ($-0.019$), so the leak comes from the encoder shared between the traits; for eojeol units part of the drop remains ($-0.225$ shared, $-0.153$ alone), since merged words become unseen word forms.
 This is the one place where multi-task training made a measurable difference (RQ5): it does not change accuracy, but it lets grammar errors bleed into the specificity score.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/gaming}
+  \caption{Can the specificity score be raised by changes that a human rater would not reward? 500 validation essays with specificity 2.5--3.5; no model is retrained.
+  Left: repeating the essay's own sentences. The final model moves erratically because one repetition feature was almost always zero in training (see text); with the standardised features clipped to $\pm5$ (dashed) repetition raises the score.
+  Right: each change at its strongest level (95\% bootstrap intervals). Grey: the same networks with the hand-crafted features kept at the original essay's values, which isolates what the networks themselves read.}
+  \label{fig:gaming}
+\end{figure}
+
+
+\paragraph{Can the scorer be gamed? (Figure~\ref{fig:gaming}; grammar in Table~\ref{tab:gaming}).}
+Error injection asked whether the grammar score falls when it should; we now ask whether the specificity score rises when it should not.
+We change 500 validation essays without adding any specific explanation and re-score them (no retraining).
+One appended line listing the prompt's keywords raises the final model's specificity prediction by $+0.80$ $[0.76, 0.84]$ and the rounded score of 71\% of essays (tf-idf $+0.19$); with the hand-crafted features held at the original essay's values the effect vanishes ($+0.005$), so it comes from the keyword feature, not the networks.
+Three specific sentences from an essay on \emph{another} prompt raise both models ($+0.52$ final, $+0.84$ tf-idf), and $+0.23$ remains with the features held fixed: networks and tf-idf alike reward specific-sounding vocabulary regardless of topic.
+Replacing the essay by a good essay on another prompt fools tf-idf ($+0.82$) and the networks alone ($+0.54$) but barely the final model ($+0.12$): the stuffable keyword feature is also what notices the essay is off-prompt.
+Filler sentences lower every score; shuffling sentences changes nothing, so no model reads the order of the argument.
+Repetition exposed a fragility: the duplicated-sentence fraction is non-zero in only 14 of 25{,}570 training essays, so a repetitive essay is hundreds of standard deviations out of range and the final model moves erratically ($-0.64$ specificity, $+1.14$ grammar at twice the length); with features clipped to $\pm5$, repetition instead \emph{raises} specificity by $+0.29$, against a rubric that gives repetition a 2.
+The control behaves: fixing the spacing with Kiwi raises predicted grammar by $+0.35$.

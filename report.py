@@ -191,7 +191,7 @@ def final():
 # 저장된 결과(results/)만 읽어 그림·표를 다시 만드는 스크립트들 (모델을 다시 돌리는 것은 빠져 있다:
 # 오류 주입·feature probe는 저장된 표에서 그림만, paired bootstrap·앙상블 선택은 README의 명령으로 따로)
 FIGURES = [
-    ["analysis/eda.py"], ["analysis/unit_interaction.py"], ["analysis/inject.py", "--plot-only"],
+    ["analysis/eda.py"], ["analysis/unit_interaction.py"], ["analysis/inject.py", "--plot-only"], ["analysis/gaming.py", "--plot-only"], ["analysis/error_cases.py"],
     ["analysis/noise.py", "--models", "final", "tfidf_cal"], ["analysis/ablation_table.py"], ["analysis/stages.py"],
     ["analysis/learning_curves.py"], ["analysis/test_tables.py"], ["analysis/test_figures.py"], ["analysis/calibration.py"],
     ["analysis/length_prompt.py"], ["analysis/tfidf_terms.py"], ["analysis/feature_probe.py", "--table-only"],

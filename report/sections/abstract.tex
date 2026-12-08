@@ -1,5 +1,5 @@
 We score Korean student essays on two traits, grammar and specificity, with neural networks written from scratch in NumPy.
 Following the textbook from embeddings (with the word2vec of Part~1) to LSTMs and attention, we find that the input unit and the trait interact: character models are best for grammar and worst for specificity, word-level (eojeol and morpheme) models the reverse.
 Error injection shows why: removing word spaces lowers a character model's grammar score by two points but does not change a morpheme model at all.
-Morphological-analyser features act as a spelling checker, and refitting the rounding boundaries on validation data helps every model.
+Morphological-analyser features act as a spelling checker, refitting the rounding boundaries helps every model, and listing the prompt's keywords inflates the specificity score.
 Our final ensemble of character and eojeol BiLSTMs reaches test QWK 0.667 (grammar) and 0.417 (specificity), against 0.481 and 0.254 for the official tf-idf baseline and 0.945 and 0.575 for human agreement, and beats an equally calibrated baseline on seen and unseen prompts.
