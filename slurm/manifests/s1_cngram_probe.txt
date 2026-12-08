@@ -1,0 +1,4 @@
+train.py --config configs/bow_cngram.yaml --name s1_cngram_probe__emb_dim-64__lr-1.0e-3__s0 --set model.emb_dim=64 train.lr=1.0e-3 train.seed=0
+train.py --config configs/bow_cngram.yaml --name s1_cngram_probe__emb_dim-64__lr-3.0e-3__s0 --set model.emb_dim=64 train.lr=3.0e-3 train.seed=0
+train.py --config configs/bow_cngram.yaml --name s1_cngram_probe__emb_dim-256__lr-1.0e-3__s0 --set model.emb_dim=256 train.lr=1.0e-3 train.seed=0
+train.py --config configs/bow_cngram.yaml --name s1_cngram_probe__emb_dim-256__lr-3.0e-3__s0 --set model.emb_dim=256 train.lr=3.0e-3 train.seed=0

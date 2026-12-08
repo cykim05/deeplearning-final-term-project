@@ -7,13 +7,17 @@
 | eojeol        | 맞춤법을 틀렸다                    | 띄어쓰기는 남지만 어휘가 커진다      |
 | morph_all     | 맞춤법 -을 틀리다 -었 -다           | Kiwi가 오류를 고쳐서 읽을 수 있다   |
 | morph_content | 맞춤법 틀리다                      | 어법 정보는 거의 사라진다            |
+| cngram        | ▁맞 맞춤 춤법 ... 법을▁ (1–3글자)   | 어절 경계를 포함한 글자 조각. 순서 없음 |
+
+cngram은 tfidf 기준선(char_wb 1–3-gram)과 같은 조각을 bow 인코더(교재 4장 임베딩 평균)에 넣기 위한 단위다
+(fastText식 n-gram 임베딩 가방). 순서를 버리므로 bilstm에는 쓰지 않는다.
 
 morph_*는 Part 1(korean_word2vec)의 Kiwi 토크나이저(w2v/tokenize.py)를 그대로 쓴다.
 """
 from __future__ import annotations
 
 SPACE = "▁"
-UNITS = ("char", "jamo", "eojeol", "morph_all", "morph_content")
+UNITS = ("char", "jamo", "eojeol", "morph_all", "morph_content", "cngram")
 
 _CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
 _JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"
@@ -46,6 +50,16 @@ def eojeols(text: str) -> list[str]:
     return _normalize(text).split()
 
 
+def char_ngrams(text: str, n_max: int = 3) -> list[str]:
+    """어절마다 앞뒤에 공백 표시를 붙이고 1..n_max 글자 조각 (sklearn char_wb와 같은 방식)."""
+    out = []
+    for w in eojeols(text):
+        w = SPACE + w + SPACE
+        for n in range(1, n_max + 1):
+            out += [w[i:i + n] for i in range(len(w) - n + 1) if w[i:i + n] != SPACE]
+    return out
+
+
 class Tokenizer:
     def __init__(self, unit: str, num_workers: int = 4):
         if unit not in UNITS:
@@ -67,4 +81,6 @@ class Tokenizer:
             return [jamo(t) for t in texts]
         if self.unit == "eojeol":
             return [eojeols(t) for t in texts]
+        if self.unit == "cngram":
+            return [char_ngrams(t) for t in texts]
         return list(self._kiwi.pipe(texts))
