@@ -1,0 +1,3 @@
+train.py --config configs/bilstm.yaml --name s5_single_char__content__s0 --set data.unit=char train.max_len=1536 model.traits=[content_2] train.seed=0
+train.py --config configs/bilstm.yaml --name s5_single_char__content__s1 --set data.unit=char train.max_len=1536 model.traits=[content_2] train.seed=1
+train.py --config configs/bilstm.yaml --name s5_single_char__content__s2 --set data.unit=char train.max_len=1536 model.traits=[content_2] train.seed=2
