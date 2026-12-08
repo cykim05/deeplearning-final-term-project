@@ -195,7 +195,7 @@ FIGURES = [
     ["analysis/noise.py", "--models", "final", "tfidf_cal"], ["analysis/ablation_table.py"], ["analysis/stages.py"],
     ["analysis/learning_curves.py"], ["analysis/test_tables.py"], ["analysis/test_figures.py"], ["analysis/calibration.py"],
     ["analysis/length_prompt.py"], ["analysis/tfidf_terms.py"], ["analysis/feature_probe.py", "--table-only"],
-    ["analysis/compute_stats.py"], ["analysis/abstract_length.py"], ["analysis/check_figures.py"],
+    ["analysis/compute_stats.py"], ["analysis/abstract_length.py"], ["analysis/check_numbers.py"], ["analysis/check_figures.py"],
 ]
 
 

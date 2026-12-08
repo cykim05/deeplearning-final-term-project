@@ -3,7 +3,7 @@
 
 \paragraph{Protocol.}
 All choices (units, architectures, hyper-parameters, epochs, rounding boundaries and ensemble membership) were made on the validation set.
-Every compared configuration was trained with three seeds (five for the final members and the two-stream model); tables report mean $\pm$ standard deviation over seeds of the calibrated, split-half validation QWK.
+Every compared configuration was trained with three seeds (five for the final members and the shared-head two-stream model; one for the routed variant); tables report mean $\pm$ standard deviation over seeds of the calibrated, split-half validation QWK.
 The final configuration was written to \texttt{results/selection.md} and committed before the test set was scored once; every test access is logged in \texttt{results/test\_access.md}.
 
 \paragraph{Hyper-parameters.}

@@ -245,10 +245,10 @@ def table(out):
 def plot(out):
     from analysis.plot import save, setup
     plt = setup()
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.9), gridspec_kw={"width_ratios": [1, 1.45]})
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 3.0), gridspec_kw={"width_ratios": [1, 1.45]})
     # 왼쪽: 반복(G1). 원래 최종 모델은 dup_sent 특징 하나 때문에 엉뚱하게 움직이므로 특징을 자른 것과 나란히 그린다
-    left = {"final": ("k", "-", "final"), "final_clip": ("k", "--", "final, features clipped"),
-            "char_clip": ("C0", "--", "char members, clipped"), "eojeol_clip": ("C2", "--", "eojeol members, clipped"),
+    left = {"final": ("k", "-", "final"), "final_clip": ("k", "--", "final, clipped features"),
+            "char_clip": ("C0", "--", "char, clipped"), "eojeol_clip": ("C2", "--", "eojeol, clipped"),
             "tfidf_cal": ("C1", "-", "tf-idf + calibration"), "bag": ("C3", "-", "bag of morphemes")}
     g = out[(out.variant == "G1 repeat") & (out.trait == "content_2")]
     for m, (c, ls, lab) in left.items():
@@ -263,9 +263,8 @@ def plot(out):
     a1.set_xlabel("length after repeating own sentences (×)")
     a1.set_ylabel("Δ mean specificity prediction")
     a1.set_title("G1: repeating own sentences")
-    a1.legend(frameon=False, fontsize=5.5, loc="lower left")
     # 오른쪽: 모든 변형의 가장 강한 단계
-    right = [("final", "k", "final"), ("final_textonly", "0.55", "final, features of the original essay"),
+    right = [("final", "k", "final"), ("final_textonly", "0.55", "final, original features"),
              ("tfidf_cal", "C1", "tf-idf + calibration")]
     rows = [(code, MAIN[code]) for code, *_ in VARIANTS]
     for j, (m, c, lab) in enumerate(right):
@@ -287,8 +286,14 @@ def plot(out):
     a2.axvline(0, color="0.6", lw=0.6)
     a2.set_xlabel("Δ mean specificity prediction (95% CI)")
     a2.set_title("All changes, strongest level")
-    a2.legend(frameon=False, fontsize=5.5, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3)
-    save(fig, "gaming")
+    # 두 패널의 범례를 그림 아래 하나로 (인쇄 크기 약 8pt: 7인치 그림을 본문 폭 5.5인치로 줄이므로 10pt)
+    seen = {}
+    for ax in (a1, a2):
+        for h, lab in zip(*ax.get_legend_handles_labels()):
+            seen.setdefault(lab, h)
+    fig.legend(list(seen.values()), list(seen.keys()), loc="lower center", ncol=4, fontsize=10, frameon=False,
+               bbox_to_anchor=(0.5, 0.0), handlelength=1.6, columnspacing=1.0)
+    save(fig, "gaming", rect=(0, 0.14, 1, 1))
 
 
 def main():

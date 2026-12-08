@@ -34,9 +34,10 @@ def setup():
     return plt
 
 
-def save(fig, name):
+def save(fig, name, rect=None):
+    """rect: tight_layout이 축을 둘 영역 (그림 밖 범례 자리를 남길 때)."""
     FIG.mkdir(parents=True, exist_ok=True)
-    fig.tight_layout()
+    fig.tight_layout(rect=rect)
     fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight")
     PNG.mkdir(parents=True, exist_ok=True)
     fig.savefig(PNG / f"{name}.png", dpi=150, bbox_inches="tight")

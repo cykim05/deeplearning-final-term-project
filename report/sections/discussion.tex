@@ -46,7 +46,7 @@ The gaming probe confirms this by intervention rather than correlation: specific
 \paragraph{RQ3: label noise.}
 \cont{} raters give different integer scores on half of the test essays (2{,}054 of 4{,}000).
 On those essays the final model agrees with the raters at QWK 0.362, and 81\% of its rounded predictions lie between the two raters' scores (tf-idf with calibration: 78\%; Table~\ref{tab:noise}).
-The raters agree with each other on the same essays at only 0.280, but this is low by construction, because the essays were selected for disagreement; it is not a fair human baseline, and the higher model value does not mean the model beats the raters.
+The raters' own QWK on these essays (0.280) is low by construction, since the essays were selected for disagreement, so the higher model value does not mean the model beats the raters.
 On essays where the raters agree, the model reaches 0.485.
 Its confusions resemble the raters', mostly one point apart, but it rarely predicts a 5 for \cont{} (Figure~\ref{fig:confusion}).
 Training on the raters' distribution (soft head) did not help (S5): with two raters it adds little beyond the mean.
@@ -63,13 +63,12 @@ The gaming probe supports this: whether an essay answers its prompt at all is de
 
 \paragraph{RQ6: the morphological analyser as a spelling checker.}
 The disagreement between Kiwi's re-spacing and the student's spacing alone gives calibrated validation QWK 0.354 on \expr{}, and the six spelling features together 0.413 (Ridge, Table~\ref{tab:probe}).
-A character BiLSTM reaches 0.626 alone and 0.662 with the features: the network sees much more than the checker, but the checker's signal is complementary and helps every unit we tried (S4, S7).
+A character BiLSTM reaches 0.626 alone and 0.661 with the features: the network sees much more than the checker, but the checker's signal is complementary and helps every unit we tried (S4, S7).
 The analyser thus plays two opposite roles: as a tokenizer it hides exactly the errors \expr{} is about (Figure~\ref{fig:inject}); as a reference for what the text \emph{should} look like it is the strongest single grammar feature.
 
 \paragraph{Length.}
 Longer essays get higher \cont{} scores from the raters ($r=0.17$ with log length on validation), and length alone reaches calibrated QWK 0.16.
 The final model leans on length more than the raters do: its \cont{} prediction correlates with log length at 0.34, and at 0.30 after controlling for the raters' score.
-For \expr{} the dependence is small ($-0.15$ vs $-0.12$).
 Repeating the essay's own sentences turns this correlation into a cause: with the features clipped, doubling the length by repetition adds $+0.29$ (Figure~\ref{fig:gaming}), and with the original features held fixed it adds only $+0.02$, so the length signal enters through the hand-crafted surface features.
 Part of the model's specificity score is therefore a length prior.
 Reading the 50 validation essays with the largest \cont{} errors makes this concrete (Table~\ref{tab:cases}): 14 of the 25 most under-scored essays are short (under 250 characters) but concrete, and the shortest fifth of all validation essays is under-predicted by 0.25 points on average.
@@ -78,5 +77,5 @@ The most over-scored essays are typically fluent but answer a different question
 \paragraph{Limitations.}
 The LSTM runs a Python loop over time steps, which limited how many configurations we could train; S3--S6 were run on the fast eojeol unit, so these negative results hold for that setting, although the regularised and character-level checks above agree; the routed two-stream model was trained with one seed only.
 The boundaries are fitted on validation, which shares its prompts with training; on unseen prompts the calibrated boundaries may be less well placed.
-The gaming probe shows that the specificity score can be inflated by listing keywords or repeating sentences and that an almost-constant feature makes the model fragile; the scores should support, not replace, a human reading.
+As the gaming probe shows, the specificity score can be inflated, so it should support rather than replace a human reading.
 
