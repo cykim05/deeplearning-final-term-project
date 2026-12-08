@@ -1,1 +1,73 @@
-% results
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+  \caption{Main results on the test set, in the format of the course task (official \texttt{evaluate.py}; QWK with bootstrap 95\% interval, MSE of the unrounded prediction).
+  Grey rows are references. The official tf-idf row reproduces the task's published numbers exactly.
+  $^\dagger$Score boundaries fitted on the validation set only (Section~\ref{sec:method}); the final ensemble is also shown with the official rounding.
+  Our model rows average the seeds of one configuration. Best non-human QWK in bold.}
+  \label{tab:main}
+  \centering\small
+  \textbf{(a) \expr{}}\\[2pt]
+  \resizebox{\linewidth}{!}{\input{tables/main_results_expression_2}}\\[6pt]
+  \textbf{(b) \cont{}}\\[2pt]
+  \resizebox{\linewidth}{!}{\input{tables/main_results_content_2}}
+\end{table}
+
+\paragraph{Main result.}
+Table~\ref{tab:main} reports the test scores.
+The final model (char and eojeol BiLSTMs with Kiwi features, five seeds each, calibrated boundaries) reaches QWK 0.667 on \expr{} and 0.417 on \cont{}, against 0.481 and 0.254 for the official tf-idf baseline.
+This closes 40\% and 51\% of the gap between that baseline and human agreement (0.945, 0.575).
+Without calibration, with the official rounding, the same ensemble still scores 0.604 and 0.310.
+Calibration explains part of the gain over the official baseline but not all of it: against tf-idf \emph{with the same calibration} the final model is ahead by $+0.078$ on \expr{} and $+0.049$ on \cont{}, and the paired-bootstrap intervals exclude zero on all, seen and unseen essays (Table~\ref{tab:paired}).
+Calibration raises MSE (predictions are spread out toward the extremes), so we report MSE without and with it.
+
+\begin{table}[t]
+  \caption{Paired bootstrap on test: QWK of the final model minus a comparison model on the same 1{,}000 resamples, with 95\% intervals.}
+  \label{tab:paired}
+  \centering\small
+  \resizebox{\linewidth}{!}{\input{tables/paired}}
+\end{table}
+
+\begin{table}[t]
+  \caption{Ablation on validation: calibrated split-half QWK, mean $\pm$ s.d. over seeds (three; five for S7). Each step changes one thing relative to the row it is indented under. ``Ch.'' is the textbook chapter.}
+  \label{tab:ablation}
+  \centering\small
+  \resizebox{\linewidth}{!}{\input{tables/ablation}}
+\end{table}
+
+\paragraph{Following the textbook (Table~\ref{tab:ablation}).}
+The chapter-4 bag of morphemes is the weakest network (0.474 / 0.378 with word2vec initialisation) and does not beat calibrated tf-idf (0.601 / 0.383).
+Initialising it from the Part~1 word2vec helps a little (+0.017 / +0.016) and reduces the seed variance; freezing the vectors hurts both traits.
+The chapter-6 BiLSTM is the first model to beat the baseline on \expr{}, but only with a fine-grained input unit (next paragraph).
+Chapter-8 attention pooling, the soft-label head and single-task training all change validation QWK by less than one seed standard deviation.
+The largest single gain comes from the Kiwi spelling features ($+0.064$ \expr{}), and combining all features gives the best eojeol model (0.628 / 0.401).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/unit_interaction}
+  \caption{Input unit $\times$ trait (S2: BiLSTM, three seeds, mean $\pm$ s.d. of calibrated validation QWK; dashed: calibrated tf-idf).
+  Finer units are better for grammar and worse for specificity. The interaction (grammar gain minus specificity gain of char over morph) is $+0.202$ with 95\% interval $[0.163, 0.242]$.}
+  \label{fig:units}
+\end{figure}
+
+\paragraph{Grammar lives in characters, specificity in morphemes (Figure~\ref{fig:units}).}
+On \expr{}, the character and jamo BiLSTMs (0.626, 0.623) beat the eojeol model (0.563) and the morpheme models (0.448, 0.401) by a wide margin.
+On \cont{} the order flips: morpheme and eojeol models (0.349, 0.346) beat character and jamo (0.320, 0.308).
+The \cont{} differences are small, so we test the crossover directly: with each unit's seeds averaged and essays resampled 1{,}000 times, the char-minus-morph difference is $+0.175$ $[0.145, 0.205]$ on \expr{}, $-0.027$ $[-0.050, -0.002]$ on \cont{}, and the interaction $+0.202$ $[0.163, 0.242]$ (\texttt{results/tables/interaction.csv}; the other unit pairs agree).
+The grammar side of the claim is therefore strong and the specificity side is real but small.
+The final ensemble follows from this: the selection on validation kept the char model (the best \expr{} unit) and the eojeol model (the best \cont{} unit among those with features) for both traits.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/inject}
+  \caption{Error injection. Into 400 validation essays that both raters scored 5 on grammar we insert $k$ errors and record the change of the mean predicted grammar score (one seed per unit, S2 models).
+  Left: removing spaces between Hangul words. The morpheme models do not move at all (the analyser discards spacing). Right: common misspellings, which survive morphological analysis.}
+  \label{fig:inject}
+\end{figure}
+
+\paragraph{Does the model see the errors? (Figure~\ref{fig:inject}).}
+Removing twelve word spaces lowers the predicted grammar score of the character model by 1.98 points and of the jamo model by 2.12, the eojeol model by 0.87 and the n-gram bag by 0.56.
+The two morpheme models move by less than 0.01, because Kiwi's tokenisation does not keep the spaces.
+Spelling errors are visible to every unit, including morphemes (char $-0.89$, morph $-0.72$ after twelve errors).
+Together with Figure~\ref{fig:units} this explains the crossover: in this data the most frequent grammar errors are word-spacing errors, and only units that keep spaces can see them.

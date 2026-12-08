@@ -12,6 +12,7 @@ from scipy.stats import spearmanr
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from aes import decode  # noqa: E402
 from aes import features as F  # noqa: E402
 from evaluate import TRAITS, score  # noqa: E402
 
@@ -31,9 +32,17 @@ def probe(Xtr, Xva, tr, va):
                                          for t in TRAITS}})
     sc = score(va, pred)
     out = {f"qwk_{t}": round(sc[t]["qwk"], 4) for t in TRAITS}
-    if Xtr.shape[1] == 1:   # 특징 하나: 반올림한 QWK는 평균으로 몰려 0이 되기 쉬우므로 순위 상관도 같이 본다
+    # 반올림 QWK는 예측이 평균에 몰려 0이 되기 쉬우므로, 경계를 다시 맞춘 split-half QWK도 낸다 (다른 모델과 같은 기준)
+    for t in TRAITS:
+        r = np.array(va[t + "_raters"].tolist(), float)
+        out[f"cal_qwk_{t}"] = round(decode.cross_check(pred[t].to_numpy(float), r, n_splits=3)[1], 4)
+    if Xtr.shape[1] == 1 and Xva[:, 0].std() > 0:   # 특징 하나: 순위 상관도 같이 본다
         out.update({f"spearman_{t}": round(spearmanr(Xva[:, 0], va[t])[0], 4) for t in TRAITS})
     return out
+
+
+def main_table_only():
+    table(pd.read_csv("results/tables/feature_probe.csv"))
 
 
 def main():
@@ -49,7 +58,26 @@ def main():
     Path("results/tables").mkdir(parents=True, exist_ok=True)
     out.to_csv("results/tables/feature_probe.csv", index=False)
     print(out.to_string(index=False))
+    table(out)
+
+
+def table(out):
+    """보고서 부록 표: 묶음별 보정 QWK와, 특징별 Spearman·보정 QWK."""
+    tex = ["\\begin{tabular}{llrrrr}", "\\toprule",
+           " & & \\multicolumn{2}{c}{Spearman $\\rho$} & \\multicolumn{2}{c}{calibrated QWK} \\\\",
+           "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}", "Group & Feature & \\expr{} & \\cont{} & \\expr{} & \\cont{} \\\\", "\\midrule"]
+    fmt = lambda v: "--" if pd.isna(v) else f"{v:.3f}"  # noqa: E731
+    for g in GROUPS + ["all"]:
+        rows = out[out.group == g]
+        for _, r in rows.iterrows():
+            name = "\\emph{all features of the group}" if r.feature == "(all)" else "\\texttt{" + r.feature.replace("_", "\\_") + "}"
+            tex.append(f"{g if r.feature == '(all)' else ''} & {name} & {fmt(r.get('spearman_expression_2'))} & "
+                       f"{fmt(r.get('spearman_content_2'))} & {fmt(r.cal_qwk_expression_2)} & {fmt(r.cal_qwk_content_2)} \\\\")
+        tex.append("\\midrule" if g != "all" else "")
+    tex += ["\\bottomrule", "\\end{tabular}"]
+    Path("report/tables").mkdir(parents=True, exist_ok=True)
+    Path("report/tables/feature_probe.tex").write_text("\n".join(x for x in tex if x) + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    main_table_only() if "--table-only" in sys.argv else main()

@@ -15,7 +15,9 @@ The full configurations are in \texttt{configs/}, and each run directory stores 
 Four candidate groups were trained with five seeds each and all hand-crafted features:
 a character BiLSTM (30 epochs, word dropout 0.05), an eojeol BiLSTM, a morpheme BiLSTM initialised from the Part~1 word2vec, and a character n-gram bag of embeddings (word dropout 0.5).
 Within each group the seeds are averaged.
-For each trait we then chose, among the 15 non-empty subsets of the four groups, the one with the best calibrated validation QWK (Table~\ref{tab:selection}), averaged its members and fitted the four boundaries on the full validation set.
+For each trait we then chose, among the 15 non-empty subsets of the four groups, the one with the best calibrated validation QWK, averaged its members and fitted the four boundaries on the full validation set.
+Both traits selected char\,+\,eojeol.
+Choosing among 15 subsets could be optimistic, so we repeated the whole selection on one random half of the validation set and scored the chosen subset on the other half: the selection score and the independent score agree (\expr{} 0.690 vs 0.691, \cont{} 0.419 vs 0.428, ten repeats; char\,+\,eojeol chosen 9/10 and 6/10 times).
 
 \paragraph{Statistics.}
 Test QWK intervals are 95\% percentile intervals over 1{,}000 bootstrap resamples of essays (official script).
@@ -23,4 +25,5 @@ Model differences on test are judged with a paired bootstrap: the two models are
 
 \paragraph{Compute.}
 One node with four RTX A5000 GPUs. The NumPy LSTM is bound by its Python time loop, so we ran three to eight trainings per GPU.
-A character BiLSTM epoch takes about 60\,s alone on one GPU; the whole study (about 150 training runs) took roughly one day of wall-clock time.
+A character BiLSTM epoch takes about 60\,s alone on one GPU.
+The study comprises 94 training runs (916 epochs, 11.8 hours of summed per-run training time; \texttt{results/tables/compute.csv}), run over about three hours of wall-clock time.

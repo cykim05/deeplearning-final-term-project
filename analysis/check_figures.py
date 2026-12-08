@@ -41,7 +41,7 @@ def check(pdf: Path) -> list[str]:
 
 
 def main():
-    pdfs = [Path(p) for p in sys.argv[1:]] or sorted((ROOT / "report" / "figures").glob("*.pdf")) + \
+    pdfs = [Path(p).resolve() for p in sys.argv[1:]] or sorted((ROOT / "report" / "figures").glob("*.pdf")) + \
         [p for p in [ROOT / "report" / "build" / "main.pdf"] if p.exists()]
     bad = 0
     for pdf in pdfs:

@@ -1,1 +1,21 @@
-% appendix
+\section{Additional results}
+\label{sec:appendix}
+
+\begin{table}[h]
+  \caption{Hand-crafted features on validation. Spearman correlation of each feature with the rater mean, and calibrated split-half QWK of a Ridge regression on one feature or one group (trained on the training set).
+  Kiwi's re-spacing disagreement (\texttt{space\_missing}) is the strongest single grammar feature; keyword coverage is the strongest specificity feature.}
+  \label{tab:probe}
+  \centering\small
+  \input{tables/feature_probe}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/eda_scores}
+  \caption{Training-set score distributions (mean of two raters). Grammar is skewed toward 4--5; specificity is centred at 3.}
+  \label{fig:eda}
+\end{figure}
+
+\paragraph{Reproducibility.}
+Every run directory under \texttt{results/runs/} stores the resolved configuration, the git commit, the seed, the per-epoch history and the validation predictions.
+The final configuration was frozen in \texttt{results/selection.md} before the single test evaluation recorded in \texttt{results/test\_access.md}.

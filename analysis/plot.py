@@ -10,6 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 
 FIG = Path(__file__).resolve().parent.parent / "report" / "figures"
+PNG = Path(__file__).resolve().parent.parent / "results" / "figures"     # README용 (GitHub는 PDF 미리보기가 없다)
 COLORS = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000"]
 
 
@@ -37,5 +38,7 @@ def save(fig, name):
     FIG.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight")
+    PNG.mkdir(parents=True, exist_ok=True)
+    fig.savefig(PNG / f"{name}.png", dpi=150, bbox_inches="tight")
     import matplotlib.pyplot as plt
     plt.close(fig)

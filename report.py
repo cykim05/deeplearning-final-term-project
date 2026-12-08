@@ -178,6 +178,12 @@ def final():
         md_all += md + [""]
     md_all.append("† 점수 경계를 val에서만 맞춘 것 (test는 보지 않음). 나머지는 공식 반올림 `floor(x+0.5)`.")
     (ROOT / "results" / "tables" / "main_results.md").write_text("\n".join(md_all) + "\n")
+    readme = ROOT / "README.md"                          # README의 표도 같은 파일에서 (손으로 옮기지 않는다)
+    a, b = "<!-- main-results:start -->", "<!-- main-results:end -->"
+    text = readme.read_text(encoding="utf-8")
+    if a in text and b in text:
+        head, rest = text.split(a, 1)
+        readme.write_text(head + a + "\n" + "\n".join(md_all) + "\n" + b + rest.split(b, 1)[1], encoding="utf-8")
     print("\n".join(md_all))
 
 

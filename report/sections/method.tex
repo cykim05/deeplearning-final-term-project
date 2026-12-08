@@ -36,6 +36,26 @@ Word spacing errors are visible only to units that keep the spaces; a morphologi
 \end{table}
 
 \subsection{Models: following the textbook chapter by chapter}
+Table~\ref{tab:textbook} maps each chapter of the textbook \citep{saito2018dlfs2} to our implementation, what we changed, and the ablation row that measures it.
+
+\begin{table}[t]
+  \caption{Textbook (vol.~2) chapters and where they appear in this project. ``Effect'' refers to the calibrated validation QWK in Table~\ref{tab:ablation} (\expr{} / \cont{}).}
+  \label{tab:textbook}
+  \centering\small
+  \begin{tabular}{L{1.8cm}L{3.0cm}L{4.8cm}L{2.5cm}}
+    \toprule
+    Chapter & Our code & Change from the textbook & Effect \\
+    \midrule
+    1 Neural-net review & \texttt{aes/layers.py}, \texttt{tests/} & Affine/ReLU/Dropout/MSE as in the book; every layer and the full model checked against numerical gradients (float64) & 18 tests pass \\
+    3 word2vec (CBOW) & \texttt{w2v/} (Part~1, unchanged), \texttt{pretrain\_w2v.py} & CBOW re-trained on the training essays (Kiwi morphemes) and used to initialise the embedding & S1: +0.017 / +0.016 when fine-tuned; frozen is worse \\
+    4 Embedding layer & \texttt{Embedding}, \texttt{bow} encoder & Masked mean over a variable-length essay; also over character n-grams (fastText-style) & S1, S7 (\texttt{cngram}) \\
+    5--6 RNN, LSTM & \texttt{aes/time\_layers.py} & Bidirectional with per-essay reversal of the valid span, masks, both directions in one batched loop, forget-gate bias 1, gradient clipping, word dropout & S2: char 0.626 vs bag 0.474 (\expr{}) \\
+    7 seq2seq & not used & The task maps one essay to two numbers, so there is no decoder; the encoder half is our BiLSTM & -- \\
+    8 Attention & \texttt{AttentionPool}, \texttt{Prompt\-Attention\-Pool} & Learned query in place of the decoder state; new: query conditioned on the prompt text & S3, S6: no gain ($<$1 s.d.) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 Every network is written from scratch in NumPy with hand-derived backward passes, following \citet{saito2018dlfs2}.
 On GPU the same code runs on CuPy, exactly as the textbook's \texttt{GPU=True} switch does; CuPy is used only as an array library (no automatic differentiation).
 Each new layer is verified against central-difference numerical gradients in float64 (\texttt{tests/test\_gradients.py}).

@@ -1,0 +1,24 @@
+step,chapter,config,prefix,seeds,expression_2_mean,expression_2_std,content_2_mean,content_2_std
+S1,4,"bag of morphemes, random init",s1_bow__emb_init-null,3,0.4571,0.0176,0.3629,0.0127
+S1,4,\quad + Part 1 word2vec init (fine-tuned),s1_bow__emb_init-w2v,3,0.474,0.0035,0.3784,0.0005
+S1,4,\quad + Part 1 word2vec init (frozen),s1_bow__emb_init-w2vfrozen,3,0.3985,0.0093,0.3439,0.0072
+S2,6,"BiLSTM, jamo",s2_unit__unit-jamo,3,0.6231,0.0076,0.3079,0.0081
+S2,6,"BiLSTM, char",s2_unit__unit-char,3,0.6256,0.008,0.3201,0.0129
+S2,6,"BiLSTM, eojeol",s2_unit__unit-eojeol,3,0.5628,0.0025,0.3459,0.0212
+S2,6,"BiLSTM, morph (all)",s2_unit__unit-morph_all,3,0.4475,0.0215,0.3488,0.0127
+S2,6,"BiLSTM, morph (content)",s2_unit__unit-morph_content,3,0.401,0.0171,0.3409,0.0205
+S3,6,"eojeol BiLSTM, mean pooling (base for S3--S5)",s3_pool__encoder-bilstm,3,0.5595,0.0064,0.3694,0.0064
+S3,8,\quad attention pooling,s3_pool__encoder-bilstm_attn,3,0.5547,0.0081,0.3658,0.0081
+S4,--,\quad + spelling features (Kiwi),s4_feat__spelling,3,0.6235,0.0066,0.3712,0.0071
+S4,--,\quad + specificity features,s4_feat__specific,3,0.5626,0.013,0.3708,0.0156
+S4,--,\quad + keyword coverage,s4_feat__keyword,3,0.5553,0.0157,0.3907,0.0031
+S4,--,\quad + all features,s4_feat__all,3,0.6278,0.0054,0.4006,0.0102
+S5,--,\quad soft-label head,s5_soft,3,0.5622,0.0087,0.3697,0.0114
+S5,--,"\quad single-task, \expr{} only",s5_single__expression,3,0.5591,0.0044,,
+S5,--,"\quad single-task, \cont{} only",s5_single__content,3,,,0.3648,0.0102
+S6,8,"attention, 6 prompts held out",s6_prompt__prompt_attn-false,3,0.5285,0.0248,0.3317,0.0205
+S6,8,\quad prompt-conditioned attention,s6_prompt__prompt_attn-true,3,0.5306,0.0102,0.3325,0.0158
+S7,6,char BiLSTM + all features (30 ep.),s7_char,5,0.6615,0.0076,0.3804,0.0078
+S7,6,eojeol BiLSTM + all features,s7_eojeol,5,0.6269,0.0026,0.397,0.0089
+S7,"4,6",morph BiLSTM + word2vec + all features,s7_morph,5,0.5983,0.0096,0.3924,0.0083
+S7,4,char n-gram bag + all features,s7_cngram,5,0.6005,0.0037,0.3731,0.01
