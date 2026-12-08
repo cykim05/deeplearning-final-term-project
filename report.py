@@ -143,38 +143,42 @@ def final():
         rows.append(("human", FINAL_ROWS[-1][1], "human", {sub: {t: {"qwk": human[sub][t]["human"]} for t in TRAITS}
                                                            for sub in human}))
     subs = ["all", "seen", "unseen"]
-    best = {(sub, t): max(r[3][sub][t]["qwk"] for r in rows if r[2] != "human") for sub in subs for t in TRAITS}
-    tex = ["\\begin{tabular}{l" + "cc" * 3 + "cc" * 3 + "}", "\\toprule",
-           " & \\multicolumn{6}{c}{\\expr{} (\\texttt{expression\\_2})} & \\multicolumn{6}{c}{\\cont{} (\\texttt{content\\_2})} \\\\",
-           "\\cmidrule(lr){2-7}\\cmidrule(lr){8-13}",
-           " & \\multicolumn{2}{c}{all} & \\multicolumn{2}{c}{seen} & \\multicolumn{2}{c}{unseen}"
-           " & \\multicolumn{2}{c}{all} & \\multicolumn{2}{c}{seen} & \\multicolumn{2}{c}{unseen} \\\\",
-           "Model" + " & QWK & MSE" * 6 + " \\\\", "\\midrule"]
-    md = ["| Model | " + " | ".join(f"{t} {sub} QWK [95% CI] | MSE" for t in TRAITS for sub in subs) + " |",
-          "|---" * (1 + 12) + "|"]
-    prev = None
-    for key, label, kind, res in rows:
-        if prev is not None and kind != prev:
-            tex.append("\\midrule")
-        prev = kind
-        cells, mcells = [], []
-        for t in TRAITS:
+    md_all = []
+    for t in TRAITS:
+        best = {sub: max(r[3][sub][t]["qwk"] for r in rows if r[2] != "human") for sub in subs}
+        tex = ["\\begin{tabular}{l" + "rr" * 3 + "}", "\\toprule",
+               " & \\multicolumn{2}{c}{all (4,000)} & \\multicolumn{2}{c}{seen (3,550)} & \\multicolumn{2}{c}{unseen (450)} \\\\",
+               "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}",
+               "Model" + " & QWK [95\\% CI] & MSE" * 3 + " \\\\", "\\midrule"]
+        md = [f"**{t}**", "", "| Model | all QWK [95% CI] | MSE | seen QWK [95% CI] | MSE | unseen QWK [95% CI] | MSE |",
+              "|---|---|---|---|---|---|---|"]
+        prev = None
+        for key, label, kind, res in rows:
+            if prev is not None and kind != prev:
+                tex.append("\\midrule")
+            prev = kind
+            cells, mcells = [], []
             for sub in subs:
                 m = res[sub][t]
                 q = f"{m['qwk']:.3f}"
-                if kind != "human" and abs(m["qwk"] - best[(sub, t)]) < 5e-4:
+                if kind != "human" and abs(m["qwk"] - best[sub]) < 5e-4:
                     q = f"\\textbf{{{q}}}"
-                ci = f" [{m['qwk_lo']:.3f}, {m['qwk_hi']:.3f}]" if "qwk_lo" in m else ""
-                cells += [q, f"{m['mse']:.3f}" if "mse" in m else "--"]
-                mcells += [f"{m['qwk']:.3f}{ci}", f"{m['mse']:.3f}" if "mse" in m else "–"]
-        row = label + " & " + " & ".join(cells) + " \\\\"
-        tex.append(("\\rowcolor{black!6}" if kind in ("base", "human") else "") + row)
-        md.append(f"| {label.replace(chr(92) + 'quad ', '↳ ')} | " + " | ".join(mcells) + " |")
-    tex += ["\\bottomrule", "\\end{tabular}"]
-    (ROOT / "report" / "tables").mkdir(parents=True, exist_ok=True)
-    (ROOT / "report" / "tables" / "main_results.tex").write_text("\n".join(tex) + "\n")
-    (ROOT / "results" / "tables" / "main_results.md").write_text("\n".join(md) + "\n")
-    print("\n".join(md))
+                ci = f" {{\\scriptsize[{m['qwk_lo']:.3f}, {m['qwk_hi']:.3f}]}}" if "qwk_lo" in m else ""
+                cells += [q + ci, f"{m['mse']:.3f}" if "mse" in m else "--"]
+                mci = f" [{m['qwk_lo']:.3f}, {m['qwk_hi']:.3f}]" if "qwk_lo" in m else ""
+                mq = f"**{m['qwk']:.3f}**" if kind == "final" and key == "final" else f"{m['qwk']:.3f}"
+                mcells += [mq + mci, f"{m['mse']:.3f}" if "mse" in m else "–"]
+            row = label + " & " + " & ".join(cells) + " \\\\"
+            tex.append(("\\rowcolor{black!6}" if kind in ("base", "human") else "") + row)
+            mlabel = label.replace("\\quad ", "↳ ").replace("$^\\dagger$", "†")
+            md.append(f"| {mlabel} | " + " | ".join(mcells) + " |")
+        tex += ["\\bottomrule", "\\end{tabular}"]
+        (ROOT / "report" / "tables").mkdir(parents=True, exist_ok=True)
+        (ROOT / "report" / "tables" / f"main_results_{t}.tex").write_text("\n".join(tex) + "\n")
+        md_all += md + [""]
+    md_all.append("† 점수 경계를 val에서만 맞춘 것 (test는 보지 않음). 나머지는 공식 반올림 `floor(x+0.5)`.")
+    (ROOT / "results" / "tables" / "main_results.md").write_text("\n".join(md_all) + "\n")
+    print("\n".join(md_all))
 
 
 def main():

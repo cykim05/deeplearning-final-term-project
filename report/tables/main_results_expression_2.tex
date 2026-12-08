@@ -1,0 +1,21 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{all (4,000)} & \multicolumn{2}{c}{seen (3,550)} & \multicolumn{2}{c}{unseen (450)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Model & QWK [95\% CI] & MSE & QWK [95\% CI] & MSE & QWK [95\% CI] & MSE \\
+\midrule
+\rowcolor{black!6}Constant (train mean) & 0.000 {\scriptsize[0.000, 0.000]} & 1.181 & 0.000 {\scriptsize[0.000, 0.000]} & 1.187 & 0.000 {\scriptsize[0.000, 0.000]} & 1.133 \\
+\rowcolor{black!6}Surface features + Ridge & 0.039 {\scriptsize[0.024, 0.054]} & 1.140 & 0.042 {\scriptsize[0.027, 0.058]} & 1.144 & 0.008 {\scriptsize[-0.006, 0.031]} & 1.107 \\
+\rowcolor{black!6}Char tf-idf + Ridge (official) & 0.481 {\scriptsize[0.460, 0.501]} & 0.714 & 0.504 {\scriptsize[0.480, 0.525]} & 0.694 & 0.288 {\scriptsize[0.224, 0.353]} & 0.871 \\
+\rowcolor{black!6}\quad + calibrated boundaries$^\dagger$ & 0.589 {\scriptsize[0.566, 0.609]} & 0.745 & 0.605 {\scriptsize[0.581, 0.626]} & 0.723 & 0.450 {\scriptsize[0.384, 0.516]} & 0.919 \\
+\midrule
+Ch.4: bag of morphemes, word2vec init$^\dagger$ & 0.476 {\scriptsize[0.450, 0.501]} & 1.069 & 0.501 {\scriptsize[0.473, 0.525]} & 0.994 & 0.309 {\scriptsize[0.230, 0.389]} & 1.657 \\
+Ch.6: char BiLSTM$^\dagger$ & 0.628 {\scriptsize[0.606, 0.650]} & 0.806 & 0.654 {\scriptsize[0.629, 0.676]} & 0.736 & 0.451 {\scriptsize[0.370, 0.520]} & 1.362 \\
+Ch.6: eojeol BiLSTM + Kiwi features$^\dagger$ & 0.628 {\scriptsize[0.606, 0.649]} & 0.707 & 0.651 {\scriptsize[0.629, 0.671]} & 0.665 & 0.441 {\scriptsize[0.368, 0.517]} & 1.044 \\
+\midrule
+Final ensemble, official rounding & 0.604 {\scriptsize[0.582, 0.623]} & 0.593 & 0.624 {\scriptsize[0.603, 0.644]} & 0.567 & 0.438 {\scriptsize[0.367, 0.510]} & 0.798 \\
+\quad + calibrated boundaries$^\dagger$ & \textbf{0.667} {\scriptsize[0.647, 0.685]} & 0.661 & \textbf{0.685} {\scriptsize[0.665, 0.702]} & 0.618 & \textbf{0.521} {\scriptsize[0.451, 0.586]} & 0.999 \\
+\midrule
+\rowcolor{black!6}Human (rater 1 vs rater 2) & 0.945 & -- & 0.949 & -- & 0.915 & -- \\
+\bottomrule
+\end{tabular}
