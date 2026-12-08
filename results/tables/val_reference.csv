@@ -1,0 +1,4 @@
+model,val_qwk_expression_2,val_qwk_content_2,val_qwk_mean,val_cal_qwk_expression_2,val_cal_qwk_content_2,val_cal_qwk_mean
+constant,0.0,0.0,0.0,0.0,0.0,0.0
+surface,0.0521,0.0064,0.0293,0.1745,0.1704,0.1724
+tfidf,0.4799,0.2558,0.3679,0.6007,0.3832,0.4919
