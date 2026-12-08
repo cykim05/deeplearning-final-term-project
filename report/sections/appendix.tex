@@ -2,12 +2,62 @@
 \label{sec:appendix}
 
 \begin{table}[h]
+  \caption{Ablation on validation: calibrated split-half QWK, mean $\pm$ s.d. over seeds (three; five for S7). Each step changes one thing relative to the row it is indented under. ``Ch.'' is the textbook chapter.}
+  \label{tab:ablation}
+  \centering\small
+  \resizebox{\linewidth}{!}{\input{tables/ablation}}
+\end{table}
+
+\begin{table}[h]
+  \caption{Test essays split by whether the two raters gave the same integer score. ``Within raters' range'': share of rounded predictions between the two raters' scores (inclusive).}
+  \label{tab:noise}
+  \centering\small
+  \input{tables/noise}
+\end{table}
+
+\begin{table}[h]
   \caption{Hand-crafted features on validation. Spearman correlation of each feature with the rater mean, and calibrated split-half QWK of a Ridge regression on one feature or one group (trained on the training set).
   Kiwi's re-spacing disagreement (\texttt{space\_missing}) is the strongest single grammar feature; keyword coverage is the strongest specificity feature.}
   \label{tab:probe}
   \centering\small
   \input{tables/feature_probe}
 \end{table}
+
+\begin{table}[h]
+  \caption{Strongest character n-grams of the official tf-idf + Ridge model (refitted on the training set with the same settings; largest positive and negative coefficients, overlapping n-grams removed).}
+  \label{tab:terms}
+  \centering\small
+  \input{tables/tfidf_terms}
+\end{table}
+
+\begin{table}[h]
+  \caption{Paired bootstrap on test (numbers behind Figure~\ref{fig:forest}): QWK of the final model minus a comparison model on the same 1{,}000 resamples, with 95\% intervals.}
+  \label{tab:paired}
+  \centering\small
+  \resizebox{\linewidth}{!}{\input{tables/paired}}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/learning_curves}
+  \caption{Learning curves (validation, mean over seeds, shaded: min--max). Eojeol models overfit after epoch 2: training loss keeps falling while validation MSE rises. Stronger regularisation delays this; character models improve for about eleven epochs.
+  QWK with the official rounding keeps rising as predictions spread out, which is why we select epochs by MSE and calibrate afterwards.}
+  \label{fig:curves}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/calibration}
+  \caption{Calibration of the final ensemble on validation. Regression predictions crowd around the mean (dashed), so the official x.5 boundaries rarely produce the extreme scores; the fitted monotone map (right) spreads them to match the raters' distribution (grey).}
+  \label{fig:calibration}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/confusion}
+  \caption{Test confusion matrices, rows normalised, against rater~1. Right column: rater~2 against rater~1. Grammar raters almost always agree; specificity raters disagree mostly by one point, and the model's errors are of the same kind but under-predict 5.}
+  \label{fig:confusion}
+\end{figure}
 
 \begin{figure}[h]
   \centering

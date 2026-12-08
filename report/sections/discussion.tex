@@ -15,14 +15,14 @@ Table~\ref{tab:rq} answers the questions posed by the course task in one line ea
       Character-level spacing and spelling. Char/jamo units are best; a morphological analyser hides spacing errors; Kiwi-derived spelling features add $+0.064$. &
       Fig.~\ref{fig:units}, \ref{fig:inject}; Tab.~\ref{tab:ablation} \\
     RQ2 What signals specificity? &
-      Covering the prompt's keywords (Spearman 0.31, $+0.021$ as a feature) and word/morpheme content; counts of numerals, proper nouns or example markers add little. &
-      Tab.~\ref{tab:ablation}, \ref{tab:probe} \\
+      Topic-specific facts and examples (tf-idf's strongest cues: historical and geographic terms, numbers, ``for example''), and covering the prompt's keywords (Spearman 0.31, $+0.021$ as a feature). Generic counts of numerals or proper nouns add little. &
+      Tab.~\ref{tab:terms}, \ref{tab:probe}, \ref{tab:ablation} \\
     RQ3 Is the gain larger than label noise? &
       Yes: all paired-bootstrap intervals against the baselines exclude zero, and seed s.d. (0.003--0.010) is far below the gaps. Where raters disagree, 81\% of the final \cont{} predictions fall between the two raters. &
       Tab.~\ref{tab:paired}, \ref{tab:noise} \\
     RQ4 Why is unseen harder? Does the prompt help? &
-      The unseen gap stays (\cont{} 0.429 seen vs 0.286 unseen), though it is far smaller than tf-idf's (0.273 vs 0.061). Prompt-conditioned attention did not help on held-out training prompts. &
-      Tab.~\ref{tab:main}, \ref{tab:ablation} (S6) \\
+      Specificity depends on prompt-specific vocabulary; the prompt's mean score explains little (ICC 0.04). Unseen prompts are among the hardest for every model, but the gap is far smaller than tf-idf's (\cont{} 0.429 $\to$ 0.286 vs 0.273 $\to$ 0.061). Prompt-conditioned attention did not help. &
+      Fig.~\ref{fig:prompts}; Tab.~\ref{tab:main}, \ref{tab:ablation} (S6) \\
     RQ5 Multi-task vs single-task? &
       No difference: single-task models match the shared encoder within one s.d. on both traits. &
       Tab.~\ref{tab:ablation} (S5) \\
@@ -33,27 +33,48 @@ Table~\ref{tab:rq} answers the questions posed by the course task in one line ea
   \end{tabular}
 \end{table}
 
+\paragraph{RQ2: what makes an explanation specific?}
+The strongest positive tf-idf cues for \cont{} are content words of particular topics and numbers (Table~\ref{tab:terms} in the appendix: e.g.\ \textit{동유럽} `Eastern Europe', \textit{삼국} `Three Kingdoms', \textit{2.5}, \textit{예를} `for example'), while the negative cues are generic or colloquial (\textit{그래} `so', \textit{우리} `we', the polite ending \textit{요.}).
+The same model's strongest \emph{negative} \expr{} cues are all spacing errors (e.g.\ \textit{야한} from \textit{해야한다} for \textit{해야 한다}), which agrees with RQ1.
+Generic feature counts capture this only weakly: numerals, proper nouns and example markers have Spearman $|\rho|<0.13$ with \cont{} (Table~\ref{tab:probe}), while keyword coverage relative to the prompt reaches 0.31.
+Specificity is thus topical content in context, which helps explain why word and morpheme units beat characters on this trait.
+
 \paragraph{RQ3: label noise.}
 \cont{} raters give different integer scores on half of the test essays (2{,}054 of 4{,}000).
 On those essays the two raters agree with each other at QWK 0.280; the final model agrees with them at 0.362, and 81\% of its rounded predictions lie between the two raters' scores (tf-idf with calibration: 78\%; Table~\ref{tab:noise}).
 On essays where the raters agree, the model reaches 0.485.
+Its confusions resemble those between the raters, mostly one point apart, but it rarely predicts a 5 for \cont{} (Figure~\ref{fig:confusion}).
 Training on the raters' distribution instead of their mean (soft head) did not help (Table~\ref{tab:ablation}, S5): with only two raters the distribution adds little beyond the mean.
 
-\begin{table}[t]
-  \caption{Test essays split by whether the two raters gave the same integer score. ``Within raters' range'': share of rounded predictions between the two raters' scores (inclusive).}
-  \label{tab:noise}
-  \centering\small
-  \input{tables/noise}
-\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/prompt_qwk}
+  \caption{Test QWK within each prompt for the final model (bars, sorted; coloured: the six unseen prompts) and for tf-idf with calibration (black ticks).
+  Unseen prompts are among the hardest for both traits, and the final model is above tf-idf on most prompts.}
+  \label{fig:prompts}
+\end{figure}
 
 \paragraph{RQ4: unseen prompts.}
-Every model loses on the six unseen prompts, most on \cont{}.
-Which prompt an essay answers explains little of the score variance (prompt means give $R^2$ of 0.07 for \expr{} and 0.03 for \cont{} on validation), so the loss is not that the model ``knows the prompt's average''.
+Every model loses on the six unseen prompts, most on \cont{} (Figure~\ref{fig:prompts}).
+Which prompt an essay answers explains little of the score variance: the intraclass correlation over prompts is 0.10 for \expr{} and 0.04 for \cont{} on the training set, and predicting each validation essay by its prompt's training mean gives calibrated QWK of only 0.22 and 0.14.
+So the seen-prompt performance is not mainly ``recognising the prompt''.
 It is more likely that what counts as a \emph{specific} explanation is prompt-dependent vocabulary that the model learned for each training prompt.
 Our prompt-conditioned attention was meant to transfer this through the prompt text, but on six training prompts held out as pseudo-unseen it changed \cont{} QWK from 0.070 to 0.076 (three seeds each), within noise.
 Even so, the final model is far less prompt-bound than tf-idf (unseen \cont{} 0.286 vs 0.061), plausibly because the keyword-coverage feature measures the essay \emph{relative to} its prompt.
 
+\paragraph{RQ6: the morphological analyser as a spelling checker.}
+Kiwi's own re-spacing of an essay disagrees with the student's spacing in proportion to the grammar errors: this one number gives calibrated validation QWK 0.354 on \expr{}, and the six spelling features together 0.413 (Ridge, Table~\ref{tab:probe}).
+A character BiLSTM alone reaches 0.626 and with the features 0.662, so the network sees considerably more than the checker, but the checker's signal is complementary: adding it improves every unit we tried (S4, S7).
+The analyser is thus useful in two opposite roles. As a tokenizer it hides exactly the errors \expr{} is about (Figure~\ref{fig:inject}); as a reference for what the text \emph{should} look like it is the strongest single grammar feature.
+
+\paragraph{Length.}
+Longer essays get higher \cont{} scores from the raters ($r=0.17$ with log length on validation), and length alone reaches calibrated QWK 0.16.
+The final model leans on length more than the raters do: its \cont{} prediction correlates with log length at 0.34, and at 0.30 after controlling for the raters' score.
+For \expr{} the dependence is small ($-0.15$ vs $-0.12$).
+Part of the model's specificity score is therefore a length prior, a known weakness of neural essay scorers that the current data cannot separate from genuine specificity.
+
 \paragraph{Limitations.}
-The LSTM runs a Python loop over time steps, which limited how many configurations we could train; S3--S6 were run on the fast eojeol unit, and their best epochs were early, so these negative results hold for that setting.
+The LSTM runs a Python loop over time steps, which limited how many configurations we could train; S3--S6 were run on the fast eojeol unit, so these negative results hold for that setting, although the regularised and character-level checks above agree.
 The boundaries are fitted on validation, which shares its prompts with training; on unseen prompts the calibrated boundaries may be less well placed.
 We used one seed per unit in the error-injection study.

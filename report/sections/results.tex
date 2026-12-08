@@ -19,28 +19,34 @@ Table~\ref{tab:main} reports the test scores.
 The final model (char and eojeol BiLSTMs with Kiwi features, five seeds each, calibrated boundaries) reaches QWK 0.667 on \expr{} and 0.417 on \cont{}, against 0.481 and 0.254 for the official tf-idf baseline.
 This closes 40\% and 51\% of the gap between that baseline and human agreement (0.945, 0.575).
 Without calibration, with the official rounding, the same ensemble still scores 0.604 and 0.310.
-Calibration explains part of the gain over the official baseline but not all of it: against tf-idf \emph{with the same calibration} the final model is ahead by $+0.078$ on \expr{} and $+0.049$ on \cont{}, and the paired-bootstrap intervals exclude zero on all, seen and unseen essays (Table~\ref{tab:paired}).
-Calibration raises MSE (predictions are spread out toward the extremes), so we report MSE without and with it.
+Calibration explains part of the gain over the official baseline but not all of it: against tf-idf \emph{with the same calibration} the final model is ahead by $+0.078$ on \expr{} and $+0.049$ on \cont{}, and the paired-bootstrap intervals exclude zero on all, seen and unseen essays (Figure~\ref{fig:forest}; numbers in Table~\ref{tab:paired}).
+Calibration spreads the predictions toward the extreme scores (Figure~\ref{fig:calibration}); this raises MSE, so we report MSE without and with it.
 
-\begin{table}[t]
-  \caption{Paired bootstrap on test: QWK of the final model minus a comparison model on the same 1{,}000 resamples, with 95\% intervals.}
-  \label{tab:paired}
-  \centering\small
-  \resizebox{\linewidth}{!}{\input{tables/paired}}
-\end{table}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/forest}
+  \caption{Paired bootstrap on test: QWK of the final model minus each model of Table~\ref{tab:main}, on the same 1{,}000 resamples (95\% intervals; circle all, square seen, triangle unseen essays).
+  Every interval on all essays lies above zero, including against tf-idf with the same calibration and against the final ensemble with the official rounding.}
+  \label{fig:forest}
+\end{figure}
 
-\begin{table}[t]
-  \caption{Ablation on validation: calibrated split-half QWK, mean $\pm$ s.d. over seeds (three; five for S7). Each step changes one thing relative to the row it is indented under. ``Ch.'' is the textbook chapter.}
-  \label{tab:ablation}
-  \centering\small
-  \resizebox{\linewidth}{!}{\input{tables/ablation}}
-\end{table}
 
-\paragraph{Following the textbook (Table~\ref{tab:ablation}).}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/stages}
+  \caption{Growing the model along the textbook: calibrated validation QWK per step (dots: seeds; bars: mean; dashed: tf-idf with the same calibration).
+  S1 is chapter 4 (embeddings, Part~1 word2vec), S2 chapter 6 (BiLSTM), S3 chapter 8 (attention). Grammar improves with the input unit (S2) and the Kiwi features (S4); specificity only passes the baseline with features and the ensemble.}
+  \label{fig:stages}
+\end{figure}
+
+\paragraph{Following the textbook (Figure~\ref{fig:stages}, Table~\ref{tab:ablation} in the appendix).}
 The chapter-4 bag of morphemes is the weakest network (0.474 / 0.378 with word2vec initialisation) and does not beat calibrated tf-idf (0.601 / 0.383).
 Initialising it from the Part~1 word2vec helps a little (+0.017 / +0.016) and reduces the seed variance; freezing the vectors hurts both traits.
 The chapter-6 BiLSTM is the first model to beat the baseline on \expr{}, but only with a fine-grained input unit (next paragraph).
 Chapter-8 attention pooling, the soft-label head and single-task training all change validation QWK by less than one seed standard deviation.
+These eojeol models stop at epoch 2 because they overfit: training loss keeps falling while validation MSE rises after the second epoch (Figure~\ref{fig:curves}), whereas character models improve for about eleven epochs.
+To check that the null results are not an artefact of stopping that early, we repeated mean vs attention pooling with stronger regularisation (dropout 0.5, word dropout 0.3, half the learning rate): the best epoch moves to about 8, and the two poolings remain tied (0.567 / 0.372 vs 0.564 / 0.374).
+On characters, where training runs for 14 epochs, attention is no better than mean pooling either (0.606 / 0.309 vs 0.626 / 0.320).
 The largest single gain comes from the Kiwi spelling features ($+0.064$ \expr{}), and combining all features gives the best eojeol model (0.628 / 0.401).
 
 \begin{figure}[t]
