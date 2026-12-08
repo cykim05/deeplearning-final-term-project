@@ -1,0 +1,6 @@
+# 최종 후보: 글자 n-gram 임베딩 가방(교재 4장) + 모든 수작업 특징. 단어 드롭아웃 0.5 (reg_probe에서 구체성에 가장 좋았음).
+base: bow_cngram.yaml
+name: final_cngram
+model: {dropout: 0.5}
+features: {groups: [surface, repetition, keyword, spelling, specific]}
+train: {token_dropout: 0.5, select: mse}

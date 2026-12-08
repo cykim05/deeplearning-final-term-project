@@ -1,0 +1,4 @@
+# 최종 후보: 어절 BiLSTM + 모든 수작업 특징 (S4 승자와 같은 구성).
+base: eojeol.yaml
+name: final_eojeol
+features: {groups: [surface, repetition, keyword, spelling, specific]}

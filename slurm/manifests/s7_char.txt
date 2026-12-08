@@ -1,0 +1,5 @@
+train.py --config configs/final_char.yaml --name s7_char__s0 --set train.seed=0
+train.py --config configs/final_char.yaml --name s7_char__s1 --set train.seed=1
+train.py --config configs/final_char.yaml --name s7_char__s2 --set train.seed=2
+train.py --config configs/final_char.yaml --name s7_char__s3 --set train.seed=3
+train.py --config configs/final_char.yaml --name s7_char__s4 --set train.seed=4

@@ -1,0 +1,3 @@
+features.groups,model.head,model.traits,model.prompt_attn,val_qwk_mean_mean,val_qwk_expression_2_mean,val_mse_expression_2_mean,val_qwk_content_2_mean,val_mse_content_2_mean,val_cal_qwk_expression_2_mean,val_cal_qwk_content_2_mean,val_cal_qwk_mean_mean,epoch_mean,val_qwk_mean_std,val_qwk_expression_2_std,val_mse_expression_2_std,val_qwk_content_2_std,val_mse_content_2_std,val_cal_qwk_expression_2_std,val_cal_qwk_content_2_std,val_cal_qwk_mean_std,epoch_std,seeds
+[],mean,"[""content_2""]",False,0.2756,,,0.2756,0.5398,,0.3648,,2.0,0.0335,,,0.0335,0.0159,,0.0102,,1.0,3
+[],mean,"[""expression_2""]",False,0.4789,0.4789,0.798,,,0.5591,,,2.0,0.0393,0.0393,0.0037,,,0.0044,,,0.0,3

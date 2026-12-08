@@ -1,0 +1,8 @@
+# 최종 후보: 글자 BiLSTM + 모든 수작업 특징. 어법에 가장 강한 단위(S2)와 맞춤법 검사기 특징(S4)을 합친다.
+# 글자 모델은 20에폭 끝까지 나아지고 있었으므로(S2) 30에폭.
+base: _base.yaml
+name: final_char
+data: {unit: char}
+model: {encoder: bilstm}
+features: {groups: [surface, repetition, keyword, spelling, specific]}
+train: {epochs: 30, max_len: 1536, token_dropout: 0.05, select: mse, patience: 6}

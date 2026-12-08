@@ -1,0 +1,13 @@
+run,unit,encoder,kind,k,pred_expression_2,pred_content_2
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spacing,0,4.4576640129089355,3.2192351818084717
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spacing,1,4.395900726318359,3.1930315494537354
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spacing,2,4.327603816986084,3.1505966186523438
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spacing,4,4.144204616546631,3.079421043395996
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spacing,8,3.915797710418701,3.0063724517822266
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spacing,12,3.5714447498321533,2.8396120071411133
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spelling,0,4.4576640129089355,3.2192351818084717
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spelling,1,4.372387886047363,3.180222511291504
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spelling,2,4.288669586181641,3.1534640789031982
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spelling,4,4.162404537200928,3.132188081741333
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spelling,8,4.071928977966309,3.099703788757324
+s2_unit__unit-eojeol__s0,eojeol,bilstm,spelling,12,4.040066719055176,3.0951099395751953

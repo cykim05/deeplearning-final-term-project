@@ -1,0 +1,6 @@
+# 최종 후보: 형태소 BiLSTM + Part 1 word2vec 초기화 + 모든 수작업 특징. 구체성 쪽 단위(S2).
+base: eojeol.yaml
+name: final_morph
+data: {unit: morph_all}
+model: {emb_init: results/w2v/w2v_morph_all}
+features: {groups: [surface, repetition, keyword, spelling, specific]}

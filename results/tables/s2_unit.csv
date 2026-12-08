@@ -1,0 +1,6 @@
+data.unit,val_qwk_mean_mean,val_qwk_expression_2_mean,val_mse_expression_2_mean,val_qwk_content_2_mean,val_mse_content_2_mean,val_cal_qwk_expression_2_mean,val_cal_qwk_content_2_mean,val_cal_qwk_mean_mean,epoch_mean,val_qwk_mean_std,val_qwk_expression_2_std,val_mse_expression_2_std,val_qwk_content_2_std,val_mse_content_2_std,val_cal_qwk_expression_2_std,val_cal_qwk_content_2_std,val_cal_qwk_mean_std,epoch_std,seeds
+char,0.4283,0.6016,0.7122,0.255,0.5776,0.6256,0.3201,0.4729,15.3333,0.0155,0.0085,0.0252,0.0272,0.0038,0.008,0.0129,0.0025,5.6862,3
+jamo,0.417,0.5969,0.7097,0.237,0.5657,0.6231,0.3079,0.4655,17.3333,0.0064,0.0129,0.0123,0.0125,0.0058,0.0076,0.0081,0.001,1.1547,3
+eojeol,0.4444,0.5561,0.8729,0.3326,0.67,0.5628,0.3459,0.4544,6.6667,0.0068,0.0079,0.0115,0.0085,0.0274,0.0025,0.0212,0.0107,2.0817,3
+morph_all,0.3601,0.4245,1.0747,0.2956,0.5988,0.4475,0.3488,0.3981,6.6667,0.0082,0.0078,0.1062,0.0087,0.0258,0.0215,0.0127,0.0156,2.0817,3
+morph_content,0.3495,0.3888,1.1502,0.3101,0.6389,0.401,0.3409,0.3709,8.0,0.0061,0.0108,0.083,0.0019,0.0453,0.0171,0.0205,0.0188,4.0,3
