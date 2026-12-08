@@ -1,0 +1,17 @@
+{
+ "val_cal_qwk_expression_2": 0.6446,
+ "members_expression_2": [
+  "s2_unit__unit-char__s0",
+  "s2_unit__unit-char__s1",
+  "s2_unit__unit-char__s2"
+ ],
+ "val_cal_qwk_content_2": 0.3282,
+ "members_content_2": [
+  "s2_unit__unit-char__s0",
+  "s2_unit__unit-char__s1",
+  "s2_unit__unit-char__s2"
+ ],
+ "val_qwk_expression_2": 0.6544,
+ "val_qwk_content_2": 0.3433,
+ "val_cal_qwk_mean": 0.4864
+}

@@ -1,0 +1,17 @@
+{
+ "val_cal_qwk_expression_2": 0.4763,
+ "members_expression_2": [
+  "s1_bow__emb_init-w2v__s0",
+  "s1_bow__emb_init-w2v__s1",
+  "s1_bow__emb_init-w2v__s2"
+ ],
+ "val_cal_qwk_content_2": 0.391,
+ "members_content_2": [
+  "s1_bow__emb_init-w2v__s0",
+  "s1_bow__emb_init-w2v__s1",
+  "s1_bow__emb_init-w2v__s2"
+ ],
+ "val_qwk_expression_2": 0.4924,
+ "val_qwk_content_2": 0.3999,
+ "val_cal_qwk_mean": 0.4336
+}

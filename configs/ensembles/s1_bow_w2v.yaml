@@ -1,0 +1,3 @@
+# S1 대표: 형태소 임베딩 가방 + Part 1 word2vec 초기화 (seed 3개 평균 + 보정)
+name: s1_bow_w2v
+members: ["s1_bow__emb_init-w2v__s*"]
