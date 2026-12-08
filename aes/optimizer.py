@@ -5,7 +5,7 @@ from .np import np
 
 
 def clip_grads(grads, max_norm):
-    total = float(np.sqrt(sum(float((g ** 2).sum()) for g in grads)))
+    total = float(np.sqrt(sum((g ** 2).sum() for g in grads)))   # GPU에서 동기화는 한 번만
     if max_norm and total > max_norm:
         r = max_norm / (total + 1e-6)
         for g in grads:

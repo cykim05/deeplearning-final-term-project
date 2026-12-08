@@ -89,22 +89,70 @@ def gather_time(x, idx):
 
 
 class TimeBiLSTM:
-    """정방향 + 역방향 TimeLSTM, 출력은 이어 붙인다 (B, T, 2H)."""
+    """정방향 + 역방향 LSTM, 출력은 이어 붙인다 (B, T, 2H).
+
+    식은 TimeLSTM 두 개와 같다. 다만 두 방향을 한 시간 루프에서 함께 계산한다:
+    은닉 상태를 (2, B, H)로 쌓고 Wh를 (2, H, 4H)로 쌓아 배치 행렬곱 한 번으로 두 방향을 진행한다.
+    numpy LSTM은 시간 축 python 루프가 병목이라(GPU에서는 커널 호출 수) 루프 횟수를 절반으로 줄이는 것이 크다.
+    결과는 TimeLSTM 두 개를 따로 돌린 것과 같다 (tests/test_gradients.py가 확인).
+    """
 
     def __init__(self, fwd_params, bwd_params):
-        self.fwd, self.bwd = TimeLSTM(*fwd_params), TimeLSTM(*bwd_params)
-        self.params = self.fwd.params + self.bwd.params
-        self.grads = self.fwd.grads + self.bwd.grads
-        self.idx = None
+        self.params = list(fwd_params) + list(bwd_params)      # [Wx_f, Wh_f, b_f, Wx_b, Wh_b, b_b]
+        self.grads = [np.zeros_like(p) for p in self.params]
+        self.idx = self.cache = None
 
     def forward(self, xs, mask):
+        Wx_f, Wh_f, b_f, Wx_b, Wh_b, b_b = self.params
+        B, T, _ = xs.shape
+        H = Wh_f.shape[0]
         self.idx = reverse_index(mask)
-        h_f = self.fwd.forward(xs)
-        h_b = gather_time(self.bwd.forward(gather_time(xs, self.idx)), self.idx)
-        return np.concatenate([h_f, h_b], axis=2)
+        xs_b = gather_time(xs, self.idx)
+        xw = np.stack([xs @ Wx_f + b_f, xs_b @ Wx_b + b_b])   # (2, B, T, 4H)
+        Wh = np.stack([Wh_f, Wh_b])                           # (2, H, 4H)
+        hs = np.empty((2, B, T, H), xs.dtype)
+        h = np.zeros((2, B, H), xs.dtype)
+        c = np.zeros((2, B, H), xs.dtype)
+        cache = []
+        for t in range(T):
+            A = xw[:, :, t] + h @ Wh
+            f, g, i, o = (sigmoid(A[..., :H]), np.tanh(A[..., H:2 * H]),
+                          sigmoid(A[..., 2 * H:3 * H]), sigmoid(A[..., 3 * H:]))
+            c_prev, h_prev = c, h
+            c = f * c_prev + g * i
+            tc = np.tanh(c)
+            h = o * tc
+            hs[:, :, t] = h
+            cache.append((h_prev, c_prev, f, g, i, o, tc))
+        self.cache = (xs, xs_b, Wh, cache)
+        return np.concatenate([hs[0], gather_time(hs[1], self.idx)], axis=2)
 
     def backward(self, dhs):
-        H = dhs.shape[2] // 2
-        dx_f = self.fwd.backward(np.ascontiguousarray(dhs[:, :, :H]))
-        dx_b = gather_time(self.bwd.backward(gather_time(dhs[:, :, H:], self.idx)), self.idx)
+        Wx_f, Wh_f, b_f, Wx_b, Wh_b, b_b = self.params
+        xs, xs_b, Wh, cache = self.cache
+        B, T, H2 = dhs.shape
+        H = H2 // 2
+        d = np.stack([dhs[:, :, :H], gather_time(dhs[:, :, H:], self.idx)])   # (2, B, T, H)
+        dA_all = np.empty((2, B, T, 4 * H), dhs.dtype)
+        dh = np.zeros((2, B, H), dhs.dtype)
+        dc = np.zeros((2, B, H), dhs.dtype)
+        dWh = np.zeros_like(Wh)
+        WhT = Wh.transpose(0, 2, 1)
+        for t in reversed(range(T)):
+            h_prev, c_prev, f, g, i, o, tc = cache[t]
+            dh = dh + d[:, :, t]
+            ds = dc + dh * o * (1 - tc ** 2)
+            dA = np.concatenate([ds * c_prev * f * (1 - f), ds * i * (1 - g ** 2),
+                                 ds * g * i * (1 - i), dh * tc * o * (1 - o)], axis=2)
+            dA_all[:, :, t] = dA
+            dWh += h_prev.transpose(0, 2, 1) @ dA
+            dh = dA @ WhT
+            dc = ds * f
+        D = xs.shape[-1]
+        for k, (x, Wx) in enumerate(((xs, Wx_f), (xs_b, Wx_b))):
+            self.grads[3 * k][...] = x.reshape(-1, D).T @ dA_all[k].reshape(-1, 4 * H)
+            self.grads[3 * k + 1][...] = dWh[k]
+            self.grads[3 * k + 2][...] = dA_all[k].sum(axis=(0, 1))
+        dx_f = dA_all[0] @ Wx_f.T
+        dx_b = gather_time(dA_all[1] @ Wx_b.T, self.idx)
         return dx_f + dx_b

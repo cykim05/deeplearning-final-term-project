@@ -11,6 +11,8 @@ traits에 특성 두 개를 주면 인코더를 공유하는 다중 과제 모�
 """
 from __future__ import annotations
 
+import math
+
 from .layers import Affine, AttentionPool, Dropout, MaskedMeanPool, MSELoss, ReLU, SoftCrossEntropy
 from .np import np
 from .time_layers import TimeBiLSTM, TimeEmbedding
@@ -20,7 +22,7 @@ SCORES = np.arange(1, N_CLASSES + 1)
 
 
 def _xavier(rng, shape, dtype):
-    return (rng.standard_normal(shape) * np.sqrt(2.0 / sum(shape[:2]))).astype(dtype)
+    return (rng.standard_normal(shape) * math.sqrt(2.0 / sum(shape[:2]))).astype(dtype)
 
 
 class AESModel:
